@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>wOOs - maquette Néon de nuit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0B0B12; --surf:#16162A; --surf2:#1d1d38; --pink:#FF3DA6; --cyan:#3DF5FF; --text:#F4F4FF; --mute:#9a9ac0;
+  --line:rgba(244,244,255,.10);
+  --gp:0 0 6px rgba(255,61,166,.7),0 0 22px rgba(255,61,166,.45);
+  --gc:0 0 6px rgba(61,245,255,.7),0 0 22px rgba(61,245,255,.4);
+}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:radial-gradient(1200px 700px at 70% -10%,#1a1030 0%,var(--bg) 60%);color:var(--text);font:500 clamp(15px,1.15vw,19px)/1.4 'Space Grotesk',system-ui,sans-serif;overflow-x:hidden}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+h1,h2,h3,.title,button{font-family:'Outfit',sans-serif}
+.screen{display:none;position:relative;z-index:1;min-height:100vh;padding:clamp(14px,2.2vw,40px);max-width:1700px;margin:0 auto}
+.screen.on{display:block;animation:in .4s ease}
+@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.card{background:rgba(22,22,42,.82);border:1px solid var(--line);border-radius:20px;padding:clamp(14px,1.6vw,26px);backdrop-filter:blur(8px);box-shadow:0 10px 40px rgba(0,0,0,.4)}
+.card h2{font-size:1.05em;letter-spacing:.14em;text-transform:uppercase;color:var(--cyan);margin-bottom:.8em;text-shadow:var(--gc)}
+.logo{font:800 clamp(64px,9vw,150px)/1 'Outfit';letter-spacing:.02em;color:#fff;text-shadow:0 0 8px var(--pink),0 0 28px var(--pink),0 0 70px rgba(255,61,166,.6)}
+.logo i{font-style:normal;color:var(--cyan);text-shadow:0 0 8px var(--cyan),0 0 28px var(--cyan),0 0 70px rgba(61,245,255,.6);animation:flick 5s infinite}
+@keyframes flick{0%,92%,100%{opacity:1}93%{opacity:.4}94%{opacity:1}96%{opacity:.55}97%{opacity:1}}
+.tag{color:var(--mute);margin-top:.2em}
+button{cursor:pointer;color:var(--text);background:var(--surf2);border:1px solid var(--line);border-radius:999px;padding:.6em 1.2em;font-size:1em;font-weight:600;transition:.18s}
+button:hover{border-color:var(--cyan);box-shadow:var(--gc);transform:translateY(-1px)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.btn-main{background:linear-gradient(135deg,var(--pink),#b02bff);border:0;font-size:clamp(22px,2.4vw,40px);font-weight:800;padding:.55em 2.4em;box-shadow:var(--gp);letter-spacing:.06em}
+.btn-main:hover{box-shadow:0 0 12px var(--pink),0 0 44px var(--pink);border:0}
+.btn-ok{border-color:var(--cyan);color:var(--cyan);box-shadow:inset 0 0 14px rgba(61,245,255,.2)}
+.btn-ko{border-color:var(--pink);color:var(--pink);box-shadow:inset 0 0 14px rgba(255,61,166,.2)}
+.btn-big{font-size:clamp(18px,1.8vw,28px);padding:.7em 1.6em;font-weight:800}
+.btn-ok.btn-big:hover{background:rgba(61,245,255,.12)}.btn-ko.btn-big:hover{background:rgba(255,61,166,.12);box-shadow:var(--gp);border-color:var(--pink)}
+.ghost{background:transparent}
+.x{padding:.1em .55em;margin-left:.5em;color:var(--mute);background:transparent;border-radius:50%}
+.x:hover{color:var(--pink);border-color:var(--pink);box-shadow:var(--gp)}
+input[type=text]{background:#0e0e1c;border:1px solid var(--line);color:var(--text);border-radius:12px;padding:.7em 1em;font:inherit;min-width:0}
+input[type=text]:focus{border-color:var(--cyan);box-shadow:var(--gc);outline:0}
+.row{display:flex;gap:.6em;align-items:center;flex-wrap:wrap}
+.row.sp{justify-content:space-between}
+.chips{display:flex;flex-wrap:wrap;gap:.6em;margin-bottom:1em}
+.chip{display:flex;align-items:center;background:var(--surf2);border:1px solid var(--line);border-radius:999px;padding:.35em .5em .35em 1em;font-weight:600}
+.chip .dot{width:.8em;height:.8em;border-radius:50%;margin-right:.6em;background:var(--c);box-shadow:0 0 10px var(--c)}
+.seg{display:inline-flex;background:#0e0e1c;border:1px solid var(--line);border-radius:999px;padding:3px}
+.seg button{border:0;background:transparent;padding:.4em 1em;color:var(--mute)}
+.seg button.on{background:var(--surf2);color:var(--cyan);text-shadow:var(--gc)}
+.seg button:hover{transform:none;box-shadow:none}
+/* accueil */
+#home{display:none}#home.on{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(16px,2.5vw,48px);align-items:center}
+.hero{display:flex;flex-direction:column;align-items:flex-start;gap:1.2em;padding-block:2vh}
+.lang{position:absolute;top:clamp(14px,2vw,32px);right:clamp(14px,2.2vw,40px);z-index:3}
+.settings{display:grid;gap:1.1em}
+.sources{display:grid;grid-template-columns:repeat(3,1fr);gap:.6em}
+.src{border-radius:14px;padding:.8em;text-align:left;background:#0e0e1c}
+.src.on{border-color:var(--pink);box-shadow:var(--gp);color:#fff}
+.src small{display:block;color:var(--mute);font-weight:400;margin-top:.2em}
+.sub{margin-top:.8em;display:none}.sub.on{display:block}
+/* editeur */
+#editor.on{max-width:900px}
+.top{display:flex;align-items:center;gap:1em;margin-bottom:1.2em}
+.top h1{font-size:clamp(26px,2.4vw,40px)}
+.words{display:flex;flex-wrap:wrap;gap:.6em;margin:1em 0}
+.word{border-color:rgba(61,245,255,.35);box-shadow:inset 0 0 12px rgba(61,245,255,.1)}
+/* partie */
+#game.on{display:grid;grid-template-columns:1fr clamp(260px,24vw,380px);grid-template-rows:auto 1fr auto;gap:clamp(12px,1.6vw,24px);height:100vh;max-height:1200px}
+.hud{grid-column:1;display:flex;justify-content:space-between;align-items:center;gap:1em}
+.turn{font:800 clamp(22px,2.2vw,36px)/1 'Outfit';letter-spacing:.06em}
+.turn small{display:block;font:500 .45em 'Space Grotesk';color:var(--mute);letter-spacing:.2em;text-transform:uppercase;margin-bottom:.4em}
+.who{display:flex;align-items:center;gap:.7em;font:700 clamp(18px,1.8vw,30px) 'Outfit'}
+.who b{color:var(--pink);text-shadow:var(--gp)}
+.ring{position:relative;width:clamp(78px,7vw,120px);aspect-ratio:1}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:8}
+.ring .t{stroke:rgba(244,244,255,.1)}
+.ring .p{stroke:var(--cyan);stroke-linecap:round;filter:drop-shadow(0 0 6px var(--cyan)) drop-shadow(0 0 14px var(--cyan));transition:stroke .3s}
+.ring.low .p{stroke:var(--pink);filter:drop-shadow(0 0 6px var(--pink)) drop-shadow(0 0 14px var(--pink))}
+.ring.low{animation:pulse .5s infinite alternate}
+@keyframes pulse{to{transform:scale(1.06)}}
+.ring span{position:absolute;inset:0;display:grid;place-items:center;font:800 clamp(24px,2.4vw,40px) 'Outfit'}
+#stage{grid-column:1;min-height:200px;display:flex;align-items:flex-end;justify-content:center;text-align:center;color:var(--mute);letter-spacing:.2em;text-transform:uppercase;font-size:.8em}
+.ctrl{grid-column:1;display:grid;gap:.9em}
+.ctrl .row{flex-wrap:nowrap}
+.ctrl input{flex:1;font-size:1.2em;padding:.9em 1.2em}
+.verdict{display:grid;grid-template-columns:1fr 1fr;gap:.9em}
+.side{grid-column:2;grid-row:1/4;display:flex;flex-direction:column;gap:clamp(12px,1.6vw,24px);min-height:0}
+.side .card{min-height:0;overflow:auto}
+.score{display:flex;align-items:center;gap:.7em;padding:.55em .8em;border-radius:12px;margin-bottom:.4em;background:#0e0e1c}
+.score.cur{border:1px solid var(--pink);box-shadow:var(--gp)}
+.score .n{flex:1;font-weight:700}.score .v{font:800 1.4em 'Outfit';color:var(--cyan);text-shadow:var(--gc)}
+.song{display:flex;gap:.6em;padding:.45em 0;border-bottom:1px solid var(--line);align-items:center}
+.song:last-child{border:0}.song em{font-style:normal;flex:1}.song .by{color:var(--mute);font-size:.8em}
+.ok{color:var(--cyan)}.ko{color:var(--pink)}
+/* fin */
+#end.on{display:grid;grid-template-columns:1fr 1fr;gap:clamp(16px,2.5vw,40px);align-items:center;min-height:100vh}
+.win{text-align:center}
+.win .crown{font-size:clamp(50px,6vw,100px);filter:drop-shadow(0 0 18px var(--pink))}
+.win h1{font:800 clamp(48px,7vw,120px)/1 'Outfit';color:#fff;text-shadow:0 0 10px var(--pink),0 0 40px var(--pink)}
+.win p{color:var(--cyan);text-shadow:var(--gc);font-size:1.4em;margin:.4em 0 1.2em}
+.rank{display:flex;align-items:center;gap:1em;padding:.8em 1em;border-radius:14px;background:#0e0e1c;margin-bottom:.5em}
+.rank .pos{font:800 1.6em 'Outfit';width:1.4em;color:var(--pink)}
+.rank.first{border:1px solid var(--cyan);box-shadow:var(--gc)}
+.stack{display:grid;gap:clamp(12px,1.6vw,24px)}
+.hist .h{display:flex;justify-content:space-between;padding:.4em 0;border-bottom:1px solid var(--line);color:var(--mute)}
+.hist .h b{color:var(--text)}
+@media (max-width:900px){
+  #home.on,#end.on{grid-template-columns:1fr}
+  #game.on{display:flex;flex-direction:column;height:auto;max-height:none}
+  #stage{min-height:42vh}
+  .side{order:5}
+  .sources{grid-template-columns:1fr}
+  .verdict{grid-template-columns:1fr}
+  .hud{flex-wrap:wrap}
+  .lang{position:static;margin-bottom:.8em;text-align:right}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+
+<!-- 1. ACCUEIL -->
+<main id="home" class="screen on">
+  <div class="lang"><div class="seg" id="langseg"><button class="on" data-l="fr">FR</button><button data-l="en">EN</button></div></div>
+  <section class="hero">
+    <h1 class="logo">w<i>OO</i>s</h1>
+    <p class="tag" data-en="One word. One song. Thirty seconds.">Un mot. Une chanson. Trente secondes.</p>
+    <button class="btn-main" data-go="game" data-en="Play">Jouer</button>
+    <button class="ghost" data-go="editor" data-en="My word lists">Mes listes de mots</button>
+  </section>
+  <section class="settings">
+    <div class="card">
+      <h2 data-en="Players">Joueurs</h2>
+      <div class="chips" id="players">
+        <span class="chip"><span class="dot" style="--c:#FF3DA6"></span>Léa<button class="x" aria-label="Retirer">✕</button></span>
+        <span class="chip"><span class="dot" style="--c:#3DF5FF"></span>Malik<button class="x" aria-label="Retirer">✕</button></span>
+        <span class="chip"><span class="dot" style="--c:#b57bff"></span>Sam<button class="x" aria-label="Retirer">✕</button></span>
+      </div>
+      <form class="row add" data-target="players" data-chip="player">
+        <input type="text" placeholder="Nom du joueur" data-en-ph="Player name" aria-label="Nom du joueur">
+        <button type="submit" data-en="+ Add">+ Ajouter</button>
+      </form>
+    </div>
+    <div class="card">
+      <h2 data-en="Word source">Source des mots</h2>
+      <div class="sources" id="sources">
+        <button class="src on" data-sub="s-rand"><span data-en="Random">Aléatoire</span><small data-en="20 words, frequent in songs">20 mots, courants en chanson</small></button>
+        <button class="src" data-sub="s-theme"><span data-en="Theme">Champ lexical</span><small data-en="Love, night, travel…">Amour, nuit, voyage…</small></button>
+        <button class="src" data-sub="s-list"><span data-en="Custom list">Liste perso</span><small data-en="Your own words">Tes propres mots</small></button>
+      </div>
+      <div class="sub on" id="s-rand"><div class="seg wl"><button class="on">FR</button><button>EN</button><button>ES</button></div></div>
+      <div class="sub" id="s-theme"><div class="seg wl"><button class="on">Amour</button><button>Nuit</button><button>Voyage</button><button>Mer</button></div></div>
+      <div class="sub" id="s-list"><div class="seg wl"><button class="on">Soirée d'été</button><button>Classiques</button></div></div>
+    </div>
+  </section>
+</main>
+
+<!-- 2. EDITEUR -->
+<main id="editor" class="screen">
+  <div class="top"><button data-go="home" data-en="← Back">← Retour</button><h1 data-en="List editor">Éditeur de listes</h1></div>
+  <div class="card">
+    <h2 data-en="List name">Nom de la liste</h2>
+    <input type="text" value="Soirée d'été" style="width:100%;font-size:1.3em" aria-label="Nom de la liste">
+    <div class="words" id="words">
+      <span class="chip word">nuit<button class="x" aria-label="Retirer">✕</button></span>
+      <span class="chip word">amour<button class="x" aria-label="Retirer">✕</button></span>
+      <span class="chip word">soleil<button class="x" aria-label="Retirer">✕</button></span>
+      <span class="chip word">danser<button class="x" aria-label="Retirer">✕</button></span>
+      <span class="chip word">plage<button class="x" aria-label="Retirer">✕</button></span>
+      <span class="chip word">été<button class="x" aria-label="Retirer">✕</button></span>
+    </div>
+    <form class="row add" data-target="words" data-chip="word">
+      <input type="text" placeholder="Nouveau mot" data-en-ph="New word" style="flex:1" aria-label="Nouveau mot">
+      <button type="submit" data-en="+ Add">+ Ajouter</button>
+    </form>
+    <div class="row sp" style="margin-top:1.4em">
+      <button class="btn-ko" data-en="Delete list">Supprimer la liste</button>
+      <button class="btn-ok" data-go="home" data-en="Save">Enregistrer</button>
+    </div>
+  </div>
+</main>
+
+<!-- 3. PARTIE -->
+<main id="game" class="screen">
+  <div class="hud">
+    <div class="turn"><small data-en="Round">Manche</small><span data-en="Round 7/20">Tour 7/20</span></div>
+    <div class="who"><span data-en="Turn of">Au tour de</span> <b>Malik</b></div>
+    <div class="ring" id="ring"><svg viewBox="0 0 100 100"><circle class="t" cx="50" cy="50" r="44"/><circle class="p" id="arc" cx="50" cy="50" r="44"/></svg><span id="sec">30</span></div>
+  </div>
+  <div id="stage" aria-label="Mot à trouver : nuit"><span data-en="Cite a song containing this word">Cite une chanson qui contient ce mot</span></div>
+  <div class="ctrl">
+    <div class="row"><input type="text" placeholder="Titre de la chanson…" data-en-ph="Song title…" aria-label="Titre de la chanson"></div>
+    <div class="verdict">
+      <button class="btn-ok btn-big" data-en="✓ Accepted">✓ Acceptée</button>
+      <button class="btn-ko btn-big" data-en="✗ Rejected">✗ Refusée</button>
+    </div>
+  </div>
+  <aside class="side">
+    <div class="card"><h2 data-en="Scores">Scores</h2>
+      <div class="score"><span class="n">Léa</span><span class="v">3</span></div>
+      <div class="score cur"><span class="n">Malik</span><span class="v">2</span></div>
+      <div class="score"><span class="n">Sam</span><span class="v">1</span></div>
+    </div>
+    <div class="card" style="flex:1"><h2 data-en="Cited this round">Cités ce tour</h2>
+      <div class="song"><span class="ok">✓</span><em>Nuit de folie</em><span class="by">Léa</span></div>
+      <div class="song"><span class="ok">✓</span><em>La nuit je mens</em><span class="by">Malik</span></div>
+      <div class="song"><span class="ko">✗</span><em>Nuit de folie</em><span class="by">Sam</span></div>
+    </div>
+    <button class="ghost" data-go="end" data-en="End game (demo) →">Finir la partie (démo) →</button>
+  </aside>
+</main>
+
+<!-- 4. FIN -->
+<main id="end" class="screen">
+  <section class="win">
+    <div class="crown">♛</div>
+    <p data-en="Winner">Vainqueur</p>
+    <h1>Léa</h1>
+    <p>11 pts</p>
+    <div class="row" style="justify-content:center"><button class="btn-main" style="font-size:1.4em" data-go="game" data-en="Play again">Rejouer</button><button data-go="home" data-en="Home">Accueil</button></div>
+  </section>
+  <section class="stack">
+    <div class="card"><h2 data-en="Ranking">Classement</h2>
+      <div class="rank first"><span class="pos">1</span><b style="flex:1">Léa</b><span class="ok">11</span></div>
+      <div class="rank"><span class="pos">2</span><b style="flex:1">Malik</b><span class="ok">8</span></div>
+      <div class="rank"><span class="pos">3</span><b style="flex:1">Sam</b><span class="ok">6</span></div>
+    </div>
+    <div class="card hist"><h2 data-en="History">Historique</h2>
+      <div class="h"><span>Tour 20 · <b>feu</b></span><span>Sam ✗</span></div>
+      <div class="h"><span>Tour 19 · <b>mer</b></span><span>Léa ✓ Malik ✓ Sam ✗</span></div>
+      <div class="h"><span>Tour 18 · <b>nuit</b></span><span>Malik ✓ Léa ✗</span></div>
+      <div class="h"><span>Tour 17 · <b>coeur</b></span><span>Léa ✓ Sam ✓ Malik ✗</span></div>
+    </div>
+  </section>
+</main>
+
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import {FontLoader} from 'three/addons/loaders/FontLoader.js';
+import {TextGeometry} from 'three/addons/geometries/TextGeometry.js';
+
+/* ---------- UI ---------- */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+let current='home', lang='fr';
+function go(id){
+  current=id; $$('.screen').forEach(s=>s.classList.toggle('on',s.id===id));
+  if(id==='game') startTimer();
+  requestAnimationFrame(layout);
+}
+document.addEventListener('click',e=>{
+  const g=e.target.closest('[data-go]'); if(g) return go(g.dataset.go);
+  const x=e.target.closest('.x'); if(x) return x.closest('.chip').remove();
+  const s=e.target.closest('.src'); if(s){ $$('.src').forEach(b=>b.classList.toggle('on',b===s)); $$('.sub').forEach(d=>d.classList.toggle('on',d.id===s.dataset.sub)); return; }
+  const seg=e.target.closest('.seg.wl button'); if(seg){ $$('button',seg.parentNode).forEach(b=>b.classList.toggle('on',b===seg)); }
+});
+const colors=['#FF3DA6','#3DF5FF','#b57bff','#ffd23d'];
+$$('form.add').forEach(f=>f.addEventListener('submit',e=>{
+  e.preventDefault(); const i=$('input',f), v=i.value.trim(); if(!v) return; i.value='';
+  const c=document.createElement('span'); c.className='chip'+(f.dataset.chip==='word'?' word':'');
+  const n=$('#'+f.dataset.target).children.length;
+  if(f.dataset.chip==='player'){const d=document.createElement('span');d.className='dot';d.style.setProperty('--c',colors[n%4]);c.append(d);}
+  c.append(document.createTextNode(v)); c.insertAdjacentHTML('beforeend','<button class="x" aria-label="Retirer">✕</button>');
+  $('#'+f.dataset.target).append(c);
+}));
+// FR/EN: texts carry their English version in data-en; French kept in data-fr
+$$('[data-en]').forEach(el=>el.dataset.fr=el.textContent);
+$$('[data-en-ph]').forEach(el=>el.dataset.frPh=el.placeholder);
+$$('#langseg button').forEach(b=>b.onclick=()=>{
+  lang=b.dataset.l; document.documentElement.lang=lang;
+  $$('#langseg button').forEach(x=>x.classList.toggle('on',x===b));
+  $$('[data-en]').forEach(el=>el.textContent=lang==='en'?el.dataset.en:el.dataset.fr);
+  $$('[data-en-ph]').forEach(el=>el.placeholder=lang==='en'?el.dataset.enPh:el.dataset.frPh);
+});
+
+/* ---------- Timer (decorative, 30 s loop) ---------- */
+const arc=$('#arc'), sec=$('#sec'), ring=$('#ring'), C=2*Math.PI*44;
+arc.style.strokeDasharray=C; let t0=performance.now();
+function startTimer(){t0=performance.now()}
+function tickTimer(now){
+  const left=Math.max(0,30-(now-t0)/1000);
+  arc.style.strokeDashoffset=C*(1-left/30); sec.textContent=Math.ceil(left);
+  ring.classList.toggle('low',left<=10);
+  if(left<=0) t0=now+1500; // demo: loop after a pause
+}
+
+/* ---------- three.js ---------- */
+const canvas=$('#bg');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));
+const scene=new THREE.Scene();
+const cam=new THREE.PerspectiveCamera(40,1,.1,100); cam.position.z=14;
+scene.add(new THREE.AmbientLight(0x6060a0,.8));
+const lp=new THREE.PointLight(0xff3da6,120,60); lp.position.set(-6,4,8); scene.add(lp);
+const lc=new THREE.PointLight(0x3df5ff,120,60); lc.position.set(7,-3,8); scene.add(lc);
+
+// vinyl
+const vinyl=new THREE.Group();
+const disc=new THREE.Mesh(new THREE.CylinderGeometry(4,4,.12,64),new THREE.MeshStandardMaterial({color:0x0c0c18,metalness:.6,roughness:.35}));
+disc.rotation.x=Math.PI/2; vinyl.add(disc);
+[[3.7,0xff3da6],[2.9,0x3df5ff],[2.2,0xff3da6]].forEach(([r,c])=>{
+  const g=new THREE.Mesh(new THREE.RingGeometry(r,r+.035,96),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.7}));
+  g.position.z=.07; vinyl.add(g);
+});
+const label=new THREE.Mesh(new THREE.CircleGeometry(1.2,48),new THREE.MeshBasicMaterial({color:0xff3da6}));
+label.position.z=.07; vinyl.add(label);
+const hole=new THREE.Mesh(new THREE.CircleGeometry(.15,24),new THREE.MeshBasicMaterial({color:0x0b0b12}));
+hole.position.z=.08; vinyl.add(hole);
+const vwrap=new THREE.Group(); vwrap.add(vinyl); vwrap.rotation.x=-.45; vwrap.rotation.y=.35; scene.add(vwrap);
+
+// floating notes (head + stem + flag), shared geometry and materials
+const nGeo=[new THREE.SphereGeometry(.22,12,12),new THREE.BoxGeometry(.05,.8,.05),new THREE.BoxGeometry(.3,.07,.05)];
+const nMat=[0xff3da6,0x3df5ff].map(c=>new THREE.MeshBasicMaterial({color:c}));
+const notes=[];
+for(let i=0;i<16;i++){
+  const m=nMat[i%2], g=new THREE.Group();
+  const h=new THREE.Mesh(nGeo[0],m); const s=new THREE.Mesh(nGeo[1],m); s.position.set(.2,.4,0);
+  const f=new THREE.Mesh(nGeo[2],m); f.position.set(.33,.76,0); g.add(h,s,f);
+  g.userData={x:(Math.random()-.5)*26,y:(Math.random()-.5)*14,z:-2-Math.random()*8,sp:.15+Math.random()*.3,ph:Math.random()*6.28};
+  g.scale.setScalar(.6+Math.random()*.7); scene.add(g); notes.push(g);
+}
+
+// 3D word (helvetiker from the same CDN/version; boxes if font fails)
+const word=new THREE.Group(); scene.add(word); let wordW=1;
+new FontLoader().load('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/fonts/helvetiker_bold.typeface.json',font=>{
+  let x=0;
+  [...'nuit'].forEach((ch,i)=>{
+    const geo=new TextGeometry(ch,{font,size:2,height:.7,curveSegments:8,bevelEnabled:true,bevelThickness:.06,bevelSize:.05,bevelSegments:3});
+    geo.computeBoundingBox(); const bb=geo.boundingBox, w=bb.max.x-bb.min.x;
+    geo.translate(-bb.min.x-w/2,-1,-.35);
+    const col=i%2?0x3df5ff:0xff3da6;
+    const mesh=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:.55,metalness:.3,roughness:.35}));
+    const wrap=new THREE.Group(); wrap.add(mesh); wrap.position.x=x+w/2; wrap.userData.i=i; x+=w+.45; word.add(wrap);
+  });
+  wordW=x-.45; word.children.forEach(c=>c.position.x-=wordW/2); layout();
+});
+
+// place scene elements relative to the DOM
+function visible(z){const d=cam.position.z-z,h=2*d*Math.tan(THREE.MathUtils.degToRad(cam.fov/2));return {w:h*cam.aspect,h}}
+function toWorld(r,z){const v=visible(z),cx=(r.left+r.width/2)/innerWidth*2-1,cy=1-(r.top+r.height/2)/innerHeight*2;return {x:cx*v.w/2,y:cy*v.h/2,v}}
+function layout(){
+  const w=innerWidth,h=innerHeight; renderer.setSize(w,h,false); cam.aspect=w/h; cam.updateProjectionMatrix();
+  const narrow=w<900;
+  word.visible=current==='game';
+  if(current==='game'){
+    const r=$('#stage').getBoundingClientRect(), p=toWorld(r,0);
+    word.position.set(p.x,p.y+p.v.h*r.height/innerHeight*.12,0);
+    word.scale.setScalar(Math.min(p.v.w*r.width/innerWidth*.9/wordW,p.v.h*r.height/innerHeight*.6/3));
+    const q=toWorld(r,-3); vwrap.position.set(q.x,q.y,-3); vwrap.scale.setScalar(Math.min(1.5,q.v.h*r.height/innerHeight/8.5)*(narrow?1.1:1.4));
+  }else if(current==='home'){
+    const r=$('#home .hero').getBoundingClientRect(), p=toWorld({left:narrow?0:w*.28,top:r.top,width:w*.3,height:r.height},-2);
+    vwrap.position.set(narrow?0:p.x-3.5,narrow?p.v.h*.3:p.y+1.5,-6); vwrap.scale.setScalar(narrow?.6:.8);
+  }else{vwrap.position.set(narrow?0:visible(-6).w*.28,-1,-9);vwrap.scale.setScalar(.9)}
+}
+addEventListener('resize',layout);
+
+let visibleTab=!document.hidden;
+document.addEventListener('visibilitychange',()=>{visibleTab=!document.hidden; if(visibleTab) last=performance.now()});
+let last=performance.now();
+function frame(now){
+  requestAnimationFrame(frame); if(!visibleTab) return;
+  const dt=Math.min((now-last)/1000,.1); last=now, T=now/1000;
+  vinyl.rotation.z-=dt*(current==='game'?1.1:.6);
+  vwrap.position.y+=Math.sin(T*.8)*.002;
+  notes.forEach(n=>{const u=n.userData; u.y+=dt*u.sp; if(u.y>8) u.y=-8; n.position.set(u.x+Math.sin(T*.6+u.ph)*.6,u.y,u.z); n.rotation.z=Math.sin(T+u.ph)*.3});
+  if(word.visible) word.children.forEach(c=>{c.position.y=Math.sin(T*1.6+c.userData.i*.9)*.18; c.rotation.y=Math.sin(T*.8+c.userData.i)*.25});
+  if(current==='game') tickTimer(now);
+  lp.intensity=110+Math.sin(T*2)*25;
+  renderer.render(scene,cam);
+}
+let T=0; layout(); requestAnimationFrame(frame);
+</script>
+</body>
+</html>
