@@ -1,13 +1,13 @@
 import './styles/main.css';
 import { createStage } from './three/stage.js';
 import { loadFont } from './three/word3d.js';
+import { initApp } from './ui/app.js';
 
-// ?word= : dev uniquement, pour vérifier l'ajustement (ÉTÉ, CORAZÓN, 12 lettres…)
-const word = (import.meta.env.DEV && new URLSearchParams(location.search).get('word')) || 'NUIT';
-const slot = document.getElementById('slot');
-slot.setAttribute('aria-label', `Mot à trouver : ${word}`);
+const q = new URLSearchParams(location.search);
+// ?word= : dev uniquement, lance une partie où chaque tour affiche ce mot (ÉTÉ, CORAZÓN, 12 lettres…)
+const forcedWord = (import.meta.env.DEV && q.get('word')) || null;
 
-const stage = createStage(document.getElementById('bg'), slot);
-stage.setWord(word);
+const stage = createStage(document.getElementById('bg'), document.getElementById('slot'));
 stage.start();
 loadFont().then((f) => stage.setFont(f)).catch((e) => console.error('font', e));
+initApp({ stage, debug: q.has('debug'), forcedWord });

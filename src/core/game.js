@@ -13,7 +13,7 @@ export function createGame({ players, words, now }) {
     current: 0, starter: 0, word: words[0], words: [...words],
     cited: [], pending: null, result: null, flash: null,
     deadline: now + TURN_MS, remainingMs: TURN_MS, until: null, turnMs: TURN_MS,
-    endReason: null, seq: 0,
+    endReason: null, seq: 0, flashSeq: 0,
   };
 }
 
@@ -33,7 +33,7 @@ export function step(s, a) {
       const title = String(a.title ?? '').trim();
       const norm = normalizeTitle(title);
       if (!norm) return s;
-      if (s.cited.some((c) => c.round === s.round && c.norm === norm)) return { ...s, flash: 'dup' };
+      if (s.cited.some((c) => c.round === s.round && c.norm === norm)) return { ...s, flash: 'dup', flashSeq: s.flashSeq + 1 };
       const seq = s.seq + 1;
       return { ...s, phase: 'checking', seq, flash: null, result: null,
         remainingMs: Math.max(0, s.deadline - a.now), deadline: null, pending: { id: seq, title, norm } };
@@ -42,7 +42,7 @@ export function step(s, a) {
       if (s.phase !== 'checking' || a.id !== s.pending.id) return s;
       const result = { status: a.status, track: a.track ?? null, artist: a.artist ?? null, line: a.line ?? null };
       if (a.status === 'valid') return { ...award(s, 'auto', a.now), result };
-      if (a.status === 'invalid') return { ...s, phase: 'turn', flash: 'absent', result, pending: null, deadline: a.now + s.remainingMs };
+      if (a.status === 'invalid') return { ...s, phase: 'turn', flash: 'absent', flashSeq: s.flashSeq + 1, result, pending: null, deadline: a.now + s.remainingMs };
       return { ...s, phase: 'judge', result };
     }
     case 'JUDGE': {

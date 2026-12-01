@@ -34,7 +34,8 @@ export function createStage(canvas, slotEl) {
   function setWord(t) {
     text = t;
     if (!font) return;
-    if (word) { scene.remove(word.group); word.dispose(); }
+    if (word) { scene.remove(word.group); word.dispose(); word = null; }
+    if (!t) return;
     word = buildWord(t, font);
     scene.add(word.group);
     layout();

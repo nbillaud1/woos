@@ -1,0 +1,16 @@
+export default {
+  tag: 'Un mot. Une chanson. Trente secondes !',
+  players: 'Joueurs', addPlayer: 'Ajouter un joueur', newPlayer: 'Nouveau joueur…', removePlayer: 'Retirer {name}', playerN: 'Joueur {n}',
+  settings: 'Réglages', source: 'Source des mots', srcRandom: 'Aléatoire', srcField: 'Champ lexical', field: 'Champ',
+  wordLang: 'Langue des mots', rules: '{n} tours · 30 s', play: 'Jouer !',
+  round: 'Tour {n}/{max}', turnOf: '{name}, à toi de jouer', song: 'Titre de la chanson…', songLabel: 'Titre', submit: 'Soumettre',
+  checking: 'Vérification des paroles…', absent: 'Le mot « {word} » n’apparaît pas dans les paroles. Retente !',
+  dup: 'Titre déjà cité ce tour. Retente !', unknown: 'Titre introuvable : les joueurs tranchent.',
+  accept: 'Acceptée ✓', refuse: 'Refusée ✗', judged: 'Accepté par les joueurs',
+  scores: 'Scores', cited: 'Titres cités', noCited: 'Aucun titre pour l’instant',
+  roundOverTime: 'Temps écoulé pour {name} !', roundOverRefused: 'Chanson refusée : tour terminé.', theWord: 'Le mot était',
+  nextRound: 'Tour suivant', seeResults: 'Voir le résultat',
+  wins: '{names} gagne !', winsMany: '{names} gagnent !', ranking: 'Classement', history: 'Titres cités par tour', noTitles: 'aucun titre',
+  again: 'Rejouer', menu: 'Accueil', pts: '{n} pt(s)', langLabel: 'Langue / Language', quit: 'Quitter', rank: 'Rang {n}',
+  by: 'par', wordLangNames: 'FR, EN, ES',
+};

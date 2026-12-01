@@ -67,3 +67,27 @@ input[type=text]{font:inherit;border:4px solid var(--ink);border-radius:999px;pa
 @media (max-width:900px){.grid2,.game{grid-template-columns:1fr}.turn{grid-template-columns:1fr}.answer{grid-template-columns:1fr 1fr}.answer input{grid-column:1/-1}
   .lang{position:static;margin:0 0 .8em auto;width:max-content}.slot{min-height:30vh}.logo{-webkit-text-stroke:3px var(--ink)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* J1 */
+[hidden]{display:none!important}
+.answer{grid-template-columns:1fr auto auto}
+.msg{grid-column:1/-1;font-weight:600;min-height:1.4em}
+.judge{grid-column:1/-1;display:flex;gap:.7em;flex-wrap:wrap}
+.res{grid-column:1/-1;background:var(--cream);border:3px solid var(--ink);border-radius:16px;padding:.6em .9em}
+.res .rt{font-family:'Baloo 2',sans-serif;font-weight:800;font-size:1.3em}
+.res .rl{font-style:italic;margin-top:.2em}
+.res mark{background:var(--yellow);color:var(--ink);border-radius:6px;padding:0 .2em;font-style:normal;font-weight:700}
+.over{text-align:center;display:grid;gap:.6em;justify-items:center}
+.over h2{justify-content:center;margin:0}
+.spin{width:1.4em;height:1.4em;border:4px solid var(--ink);border-top-color:var(--yellow);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.plist .row .avatar{flex:none}
+.plist .x{flex:none}
+.x{background:var(--red);color:#fff;border:2px solid var(--ink);border-radius:50%;width:2em;height:2em;cursor:pointer;font:inherit;line-height:1}
+.titles .who2{margin-left:auto;opacity:.65;font-size:.85em}
+#glow{position:fixed;inset:0;z-index:5;pointer-events:none;border:0 solid transparent;opacity:0}
+#glow.ok,#glow.ko{opacity:1;border-width:12px}
+#glow.ok{border-color:#2bb673;box-shadow:inset 0 0 70px 10px rgba(43,182,115,.75);animation:glow 1s ease-in-out infinite alternate}
+#glow.ko{border-color:var(--red);box-shadow:inset 0 0 70px 10px rgba(255,90,95,.75);animation:glow .35s ease-in-out 3 alternate}
+@keyframes glow{from{opacity:.45}to{opacity:1}}
+.end .score li{font-size:1.15em}
+.hist div{flex-wrap:wrap}

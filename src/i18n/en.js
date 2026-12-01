@@ -1,0 +1,16 @@
+export default {
+  tag: 'One word. One song. Thirty seconds!',
+  players: 'Players', addPlayer: 'Add a player', newPlayer: 'New player…', removePlayer: 'Remove {name}', playerN: 'Player {n}',
+  settings: 'Settings', source: 'Word source', srcRandom: 'Random', srcField: 'Word field', field: 'Field',
+  wordLang: 'Word language', rules: '{n} rounds · 30 s', play: 'Play!',
+  round: 'Round {n}/{max}', turnOf: '{name}, your turn', song: 'Song title…', songLabel: 'Title', submit: 'Submit',
+  checking: 'Checking the lyrics…', absent: 'The word “{word}” is not in the lyrics. Try again!',
+  dup: 'Title already used this round. Try again!', unknown: 'Title not found: players decide.',
+  accept: 'Accepted ✓', refuse: 'Refused ✗', judged: 'Accepted by the players',
+  scores: 'Scores', cited: 'Titles used', noCited: 'No titles yet',
+  roundOverTime: 'Time is up for {name}!', roundOverRefused: 'Song refused: round over.', theWord: 'The word was',
+  nextRound: 'Next round', seeResults: 'See results',
+  wins: '{names} wins!', winsMany: '{names} win!', ranking: 'Ranking', history: 'Titles used per round', noTitles: 'no title',
+  again: 'Play again', menu: 'Home', pts: '{n} pt(s)', langLabel: 'Langue / Language', quit: 'Quit', rank: 'Rank {n}',
+  by: 'by', wordLangNames: 'FR, EN, ES',
+};

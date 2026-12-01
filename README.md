@@ -20,3 +20,5 @@ JavaScript gzip : 133,04 ko (`index`) + 51,70 ko (`TTFLoader`, import dynamique,
 
 - `three` est épinglé à `0.160.0` : les versions récentes de `TTFLoader` chargent opentype.js depuis un CDN.
 - Polices Fredoka et Baloo 2 servies localement via `@fontsource`. Seul appel réseau prévu : `https://lrclib.net`.
+
+`npm run check:words` valide `src/data/{fr,en,es}.json` (format, doublons, lettres seulement, longueur 2–12, minimums). `?debug` affiche dans la console la durée de chaque vérification LRCLIB.

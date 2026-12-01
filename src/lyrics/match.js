@@ -10,13 +10,28 @@ export function normalizeTitle(s) {
     .trim();
 }
 
-// Première ligne contenant le mot exact (casse ignorée, accents conservés, frontières Unicode), sinon null.
+// Casse ignorée, accents conservés, frontières Unicode.
 // shortcut: pas de paramètre de langue (casse via le drapeau i), à ajouter si le turc pose problème.
+const wordRe = (word) => new RegExp(`(?<![\\p{L}\\p{N}])${esc(word.normalize('NFC'))}(?![\\p{L}\\p{N}])`, 'iu');
+
+// Première ligne contenant le mot exact, sinon null.
 export function findLine(lyrics, word) {
   if (!lyrics || !word) return null;
-  const re = new RegExp(`(?<![\\p{L}\\p{N}])${esc(word.normalize('NFC'))}(?![\\p{L}\\p{N}])`, 'iu');
+  const re = wordRe(word);
   for (const line of lyrics.normalize('NFC').split(/\r?\n/)) if (re.test(line)) return line.trim();
   return null;
+}
+
+// Découpe la ligne autour du mot pour l'affichage (≈ max caractères) : {before, match, after}. Jamais de HTML.
+export function splitLine(line, word, max = 120) {
+  const m = wordRe(word).exec(line);
+  if (!m) return { before: line.slice(0, max), match: '', after: '' };
+  const room = Math.max(0, Math.floor((max - m[0].length) / 2));
+  let before = line.slice(0, m.index);
+  let after = line.slice(m.index + m[0].length);
+  if (before.length > room) before = '…' + before.slice(-room);
+  if (after.length > room) after = after.slice(0, room) + '…';
+  return { before, match: m[0], after };
 }
 
 // results : tableau LRCLIB. Retourne {status:'valid'|'invalid'|'unknown', track, artist, line}.

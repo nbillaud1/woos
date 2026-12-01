@@ -7,35 +7,74 @@
 </head>
 <body>
 <canvas id="bg" aria-hidden="true"></canvas>
+<div id="glow" aria-hidden="true"></div>
 
-<!-- J0 : seul écran #game, statique (câblage et i18n au J1) -->
-<section class="screen on" id="game">
+<section class="screen on" id="home">
+  <div class="lang" role="group" data-ia="langLabel"><button class="on" data-lang="fr">FR</button><button data-lang="en">EN</button></div>
+  <div class="home">
+    <div class="hero">
+      <h1 class="logo" aria-label="wOOs"><span>w</span><span>O</span><span>O</span><span>s</span></h1>
+      <p class="tag" data-i="tag"></p>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h2><span class="dot" style="background:var(--red)"></span><span data-i="players"></span></h2>
+        <div class="plist" id="plist"></div>
+        <button class="btn blue small" id="addp" type="button" data-i="addPlayer"></button>
+      </div>
+      <div class="card settings">
+        <h2><span class="dot" style="background:var(--blue)"></span><span data-i="settings"></span></h2>
+        <div><span class="lab" data-i="source"></span>
+          <div class="chips" id="src"><button class="chip" type="button" data-src="random" data-i="srcRandom"></button><button class="chip" type="button" data-src="field" data-i="srcField"></button></div></div>
+        <div id="fieldBox" hidden><span class="lab" data-i="field"></span><div class="chips" id="fields"></div></div>
+        <div><span class="lab" data-i="wordLang"></span>
+          <div class="chips" id="wlang"><button class="chip" type="button" data-wl="fr">FR</button><button class="chip" type="button" data-wl="en">EN</button><button class="chip" type="button" data-wl="es">ES</button></div></div>
+        <div data-i="rules" data-vars='{"n":20}'></div>
+      </div>
+    </div>
+    <div class="cta"><button class="btn red xl" id="play" type="button" data-i="play"></button></div>
+  </div>
+</section>
+
+<section class="screen" id="game">
   <div class="game">
     <div class="main">
-      <div class="hud"><span class="pill">Tour 7/20</span></div>
-      <div class="slot" id="slot" role="img" aria-label="Mot à trouver : NUIT"></div>
-      <div class="card turn">
-        <div class="who"><span class="avatar" style="background:var(--red)">L</span><span>Léa<small style="font-weight:500;font-size:.55em"> à toi de jouer</small></span></div>
-        <div class="timer"><div class="bar mid" role="progressbar" aria-valuemin="0" aria-valuemax="30" aria-valuenow="18"><i style="width:60%"></i></div><div class="sec">18</div></div>
-        <div class="answer">
-          <input type="text" placeholder="Titre de la chanson…" aria-label="Titre">
-          <button class="btn blue" type="button">Soumettre</button>
+      <div class="hud"><span class="pill" id="round"></span><button class="btn ghost small" id="quit" type="button" data-i="quit"></button></div>
+      <div class="slot" id="slot" role="img"></div>
+      <div class="card turn" id="turnCard">
+        <div class="who"><span class="avatar" id="avatar"></span><span id="who"></span></div>
+        <div class="timer"><div class="bar" id="bar" role="progressbar" aria-valuemin="0" aria-valuemax="30"><i id="fill"></i></div><div class="sec" id="sec"></div></div>
+        <form class="answer" id="form" autocomplete="off">
+          <input type="text" id="song" data-ip="song" data-ia="songLabel" maxlength="120">
+          <button class="btn blue" id="submit" type="submit" data-i="submit"></button>
+          <span class="spin" id="spin" hidden></span>
+        </form>
+        <div class="msg" id="msg" role="status" aria-live="polite"></div>
+        <div class="judge" id="judge" hidden>
+          <button class="btn blue" id="accept" type="button" data-i="accept"></button>
+          <button class="btn red" id="refuse" type="button" data-i="refuse"></button>
         </div>
+        <div class="res" id="res" hidden><div class="rt" id="rTitle"></div><div class="rl" id="rLine"></div></div>
+      </div>
+      <div class="card over" id="overCard" hidden>
+        <h2 id="overTitle"></h2>
+        <p id="overWord"></p>
+        <button class="btn red" id="next" type="button"></button>
       </div>
     </div>
     <aside class="side">
-      <div class="card"><h2><span class="dot" style="background:var(--yellow)"></span>Scores</h2>
-        <ul class="score">
-          <li class="cur"><span class="avatar" style="background:var(--red)">L</span>Léa<b>5</b></li>
-          <li><span class="avatar" style="background:var(--blue)">M</span>Malik<b>4</b></li>
-          <li><span class="avatar" style="background:#f0a500">S</span>Sam<b>3</b></li>
-        </ul></div>
-      <div class="card"><h2><span class="dot" style="background:var(--blue)"></span>Titres cités</h2>
-        <ul class="titles">
-          <li>♪ Titre inventé A <em>Sam</em></li>
-          <li>♪ Titre inventé B <em>Malik</em></li>
-        </ul></div>
+      <div class="card"><h2><span class="dot" style="background:var(--yellow)"></span><span data-i="scores"></span></h2><ul class="score" id="scores"></ul></div>
+      <div class="card"><h2><span class="dot" style="background:var(--blue)"></span><span data-i="cited"></span></h2><ul class="titles" id="titles"></ul></div>
     </aside>
+  </div>
+</section>
+
+<section class="screen" id="end">
+  <div class="end">
+    <div class="crown" id="crown"></div>
+    <div class="card"><h2><span class="dot" style="background:var(--yellow)"></span><span data-i="ranking"></span></h2><ul class="score" id="rank"></ul></div>
+    <div class="card"><h2><span class="dot" style="background:var(--red)"></span><span data-i="history"></span></h2><div class="hist" id="hist"></div></div>
+    <div class="row" style="justify-content:center;flex-wrap:wrap"><button class="btn" id="again" type="button" data-i="again"></button><button class="btn ghost" id="menu" type="button" data-i="menu"></button></div>
   </div>
 </section>
 <script type="module" src="/src/main.js"></script>
