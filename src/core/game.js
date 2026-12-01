@@ -1,0 +1,83 @@
+import { normalizeTitle } from '../lyrics/match.js';
+
+export const TURN_MS = 30000;
+export const SHOWN_MS = 2500;
+
+// Les phases où le chrono est gelé gardent `remainingMs` ; `deadline` vaut null tant qu'il est gelé.
+export function createGame({ players, words, now }) {
+  if (!Array.isArray(players) || players.length < 1 || players.length > 8) throw new Error('1 to 8 players');
+  if (!Array.isArray(words) || words.length < 1) throw new Error('words required');
+  return {
+    phase: 'turn', round: 1, rounds: words.length,
+    players: players.map((name) => ({ name, score: 0 })),
+    current: 0, starter: 0, word: words[0], words: [...words],
+    cited: [], pending: null, result: null, flash: null,
+    deadline: now + TURN_MS, remainingMs: TURN_MS, until: null, turnMs: TURN_MS,
+    endReason: null, seq: 0,
+  };
+}
+
+const award = (s, how, now) => ({
+  ...s,
+  players: s.players.map((p, i) => (i === s.current ? { ...p, score: p.score + 1 } : p)),
+  cited: [...s.cited, { title: s.pending.title, norm: s.pending.norm, player: s.current, round: s.round, how }],
+  phase: 'shown', pending: null, flash: null, deadline: null, until: now + SHOWN_MS,
+});
+
+export function step(s, a) {
+  switch (a.type) {
+    case 'START':
+      return createGame(a);
+    case 'SUBMIT': {
+      if (s.phase !== 'turn' || s.deadline === null) return s;
+      const title = String(a.title ?? '').trim();
+      const norm = normalizeTitle(title);
+      if (!norm) return s;
+      if (s.cited.some((c) => c.round === s.round && c.norm === norm)) return { ...s, flash: 'dup' };
+      const seq = s.seq + 1;
+      return { ...s, phase: 'checking', seq, flash: null, result: null,
+        remainingMs: Math.max(0, s.deadline - a.now), deadline: null, pending: { id: seq, title, norm } };
+    }
+    case 'RESULT': {
+      if (s.phase !== 'checking' || a.id !== s.pending.id) return s;
+      const result = { status: a.status, track: a.track ?? null, artist: a.artist ?? null, line: a.line ?? null };
+      if (a.status === 'valid') return { ...award(s, 'auto', a.now), result };
+      if (a.status === 'invalid') return { ...s, phase: 'turn', flash: 'absent', result, pending: null, deadline: a.now + s.remainingMs };
+      return { ...s, phase: 'judge', result };
+    }
+    case 'JUDGE': {
+      if (s.phase !== 'judge') return s;
+      if (a.ok) return award(s, 'judged', a.now);
+      return { ...s, phase: 'roundOver', pending: null, endReason: 'refused' };
+    }
+    case 'TICK':
+      if (s.phase === 'turn' && s.deadline !== null && a.now >= s.deadline)
+        return { ...s, phase: 'roundOver', deadline: null, remainingMs: 0, endReason: 'time' };
+      if (s.phase === 'shown' && a.now >= s.until)
+        return { ...s, phase: 'turn', current: (s.current + 1) % s.players.length, result: null, until: null,
+          deadline: a.now + TURN_MS, remainingMs: TURN_MS };
+      return s;
+    case 'PAUSE':
+      if (s.phase !== 'turn' || s.deadline === null) return s;
+      return { ...s, remainingMs: Math.max(0, s.deadline - a.now), deadline: null };
+    case 'RESUME':
+      if (s.phase !== 'turn' || s.deadline !== null) return s;
+      return { ...s, deadline: a.now + s.remainingMs };
+    case 'NEXT': {
+      if (s.phase !== 'roundOver') return s;
+      if (s.round >= s.rounds) return { ...s, phase: 'over' };
+      const starter = (s.starter + 1) % s.players.length;
+      return { ...s, phase: 'turn', round: s.round + 1, starter, current: starter, word: s.words[s.round],
+        cited: [], pending: null, result: null, flash: null, endReason: null,
+        deadline: a.now + TURN_MS, remainingMs: TURN_MS };
+    }
+    default:
+      return s;
+  }
+}
+
+// Ex æquo : tous les joueurs au meilleur score.
+export function winners(s) {
+  const max = Math.max(...s.players.map((p) => p.score));
+  return s.players.filter((p) => p.score === max).map((p) => p.name);
+}

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>wOOs</title>
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+
+<!-- J0 : seul écran #game, statique (câblage et i18n au J1) -->
+<section class="screen on" id="game">
+  <div class="game">
+    <div class="main">
+      <div class="hud"><span class="pill">Tour 7/20</span></div>
+      <div class="slot" id="slot" role="img" aria-label="Mot à trouver : NUIT"></div>
+      <div class="card turn">
+        <div class="who"><span class="avatar" style="background:var(--red)">L</span><span>Léa<small style="font-weight:500;font-size:.55em"> à toi de jouer</small></span></div>
+        <div class="timer"><div class="bar mid" role="progressbar" aria-valuemin="0" aria-valuemax="30" aria-valuenow="18"><i style="width:60%"></i></div><div class="sec">18</div></div>
+        <div class="answer">
+          <input type="text" placeholder="Titre de la chanson…" aria-label="Titre">
+          <button class="btn blue" type="button">Soumettre</button>
+        </div>
+      </div>
+    </div>
+    <aside class="side">
+      <div class="card"><h2><span class="dot" style="background:var(--yellow)"></span>Scores</h2>
+        <ul class="score">
+          <li class="cur"><span class="avatar" style="background:var(--red)">L</span>Léa<b>5</b></li>
+          <li><span class="avatar" style="background:var(--blue)">M</span>Malik<b>4</b></li>
+          <li><span class="avatar" style="background:#f0a500">S</span>Sam<b>3</b></li>
+        </ul></div>
+      <div class="card"><h2><span class="dot" style="background:var(--blue)"></span>Titres cités</h2>
+        <ul class="titles">
+          <li>♪ Titre inventé A <em>Sam</em></li>
+          <li>♪ Titre inventé B <em>Malik</em></li>
+        </ul></div>
+    </aside>
+  </div>
+</section>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
