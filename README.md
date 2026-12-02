@@ -16,6 +16,8 @@ npm run preview   # ouvrir l'adresse affichée (http://localhost:4173 par défau
 
 Ouvrir `dist/index.html` directement (file://) ne marche pas : passer par `npm run preview`.
 
+Sons : effets, musique de fond et petits sons d'interface sont générés par le navigateur (Web Audio, aucun fichier). Ils démarrent au premier clic ; le bouton haut-parleur, à côté de FR/EN sur l'accueil, les coupe (choix mémorisé).
+
 ## Développer
 
 ```

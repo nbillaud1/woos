@@ -12,7 +12,7 @@ export default {
   nextRound: 'Tour suivant', seeResults: 'Voir le résultat',
   wins: '{names} gagne !', winsMany: '{names} gagnent !', ranking: 'Classement', history: 'Titres cités par tour', noTitles: 'aucun titre',
   again: 'Rejouer', menu: 'Accueil', pts: '{n} pt(s)', langLabel: 'Langue / Language', quit: 'Quitter', rank: 'Rang {n}',
-  back: 'Retour', myLists: 'Mes listes', newList: 'Nouvelle liste', listName: 'Nom de la liste', listWords: 'Mots (un par ligne ou séparés par des virgules)',
+  soundOff: 'Couper le son', soundOn: 'Activer le son', back: 'Retour', myLists: 'Mes listes', newList: 'Nouvelle liste', listName: 'Nom de la liste', listWords: 'Mots (un par ligne ou séparés par des virgules)',
   save: 'Enregistrer', delete: 'Supprimer', deleteConfirm: 'Confirmer la suppression', saved: 'Liste enregistrée ✓', noLists: 'Aucune liste pour l’instant',
   nWords: '{n} mot(s) · minimum {min}', errName: 'Donne un nom à la liste.', errBad: 'Mots refusés (lettres seulement, 2 à 12) : {words}',
   errMin: 'Il faut au moins {n} mots différents (il y en a {have}).',

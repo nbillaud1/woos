@@ -6,7 +6,8 @@ import { winners, podium } from '../core/game.js';
 import { drawWords } from '../core/words.js';
 import { SHOWN_MS } from '../core/game.js';
 import { t, setLang, getLang, applyI18n } from '../i18n/index.js';
-import { createStore, turnSecOr, roundsOr, validSettings, validLists, validCurrent, addHistory, snapshotGame } from '../store/storage.js';
+import { createAudio, createTicker } from '../audio/index.js';
+import { createStore, soundOr, turnSecOr, roundsOr, validSettings, validLists, validCurrent, addHistory, snapshotGame } from '../store/storage.js';
 import { $, el, avatar } from './dom.js';
 import { initEditor } from './editor.js';
 import { initHistory } from './history.js';
@@ -18,6 +19,8 @@ const loadWords = async (l) => (dataCache[l] ??= (await loaders[l]()).default);
 export function initApp({ stage, debug = false, forcedWord = null }) {
   const warn = (kind) => { $('warn').textContent = t(kind === 'quota' ? 'warnQuota' : 'warnUnavailable'); $('warn').hidden = false; };
   const store = createStore(undefined, warn);
+  const audio = createAudio();
+  const tick = createTicker((n) => audio.play('tick', n));
   store.migrate();
   if (!store.available()) warn('unavailable');
 
@@ -25,6 +28,7 @@ export function initApp({ stage, debug = false, forcedWord = null }) {
   const cfg = { wordLang: 'fr', source: 'random', field: 'love', listId: null, players: ['', '', ''], turnSec: 30, rounds: 20 };
   const saved = store.load('settings', null, validSettings);
   if (saved) {
+    audio.mute(!soundOr(saved.sound));
     cfg.turnSec = turnSecOr(saved.turnSec); cfg.rounds = roundsOr(saved.rounds);
     if (['fr', 'en', 'es'].includes(saved.wordLang)) cfg.wordLang = saved.wordLang;
     if (['random', 'field', 'list'].includes(saved.source?.type)) {
@@ -40,7 +44,7 @@ export function initApp({ stage, debug = false, forcedWord = null }) {
   let history = store.load('history', [], Array.isArray);
   const saveLists = (l) => { lists = l; store.save('lists', lists); renderHome(); };
   const saveCfg = () => store.save('settings', { uiLang: getLang(), wordLang: cfg.wordLang,
-    source: { type: cfg.source, id: cfg.source === 'field' ? cfg.field : cfg.source === 'list' ? cfg.listId : null }, players: cfg.players, turnSec: cfg.turnSec, rounds: cfg.rounds });
+    source: { type: cfg.source, id: cfg.source === 'field' ? cfg.field : cfg.source === 'list' ? cfg.listId : null }, players: cfg.players, turnSec: cfg.turnSec, rounds: cfg.rounds, sound: !audio.isMuted() });
   const curList = () => (cfg.source === 'list' ? lists.find((l) => l.id === cfg.listId) : null);
   let meta = null; // réglages de la partie en cours (pour l'historique, y compris après reprise)
   let lastGlow = 0, glowTimer = 0;
@@ -69,6 +73,7 @@ export function initApp({ stage, debug = false, forcedWord = null }) {
     if (id === 'home') { stage.setSlot($('hslot')); stage.setWord('wOOs', true); }
     else if (id === 'game') stage.setSlot($('slot'));
     else stage.setWord('');
+    audio.music(id !== 'end'); // fanfare seule sur l'écran de fin
   }
   document.addEventListener('woos:font', () => { if ($('home').classList.contains('on')) show('home'); });
 
@@ -157,7 +162,7 @@ export function initApp({ stage, debug = false, forcedWord = null }) {
   }
 
   function renderGame(s, p) {
-    if (s.phase === 'over') { suggester.cancel(); sugKey = ''; renderEnd(s); return; }
+    if (s.phase === 'over') { suggester.cancel(); sugKey = ''; renderEnd(s); if (p?.phase !== 'over') audio.play('fanfare'); return; }
     if (!p || p.round !== s.round || p.word !== s.word) {
       stage.setWord(s.word);
       $('slot').setAttribute('aria-label', s.word);
@@ -188,9 +193,9 @@ export function initApp({ stage, debug = false, forcedWord = null }) {
     $('msg').textContent = s.phase === 'checking' ? t('checking') : s.phase === 'judge' ? t('unknown')
       : inTurn && s.flash === 'absent' ? t('absent', { word: s.word }) : inTurn && s.flash === 'dup' ? t('dup') : '';
 
-    if (s.flashSeq !== lastGlow) { lastGlow = s.flashSeq; if (s.flashSeq) glow('ko'); }
+    if (s.flashSeq !== lastGlow) { lastGlow = s.flashSeq; if (s.flashSeq) { glow('ko'); audio.play('red'); } }
     if (s.phase === 'shown') {
-      if (p?.phase !== 'shown') glow('ok', true);
+      if (p?.phase !== 'shown') { glow('ok', true); audio.play('green'); }
       const r = s.result, c = s.cited[s.cited.length - 1];
       $('rTitle').textContent = r?.status === 'valid' ? `♪ ${r.track || c.title}${r.artist ? ' — ' + r.artist : ''}` : `♪ ${c.title}`;
       const line = $('rLine'); line.replaceChildren();
@@ -204,6 +209,7 @@ export function initApp({ stage, debug = false, forcedWord = null }) {
     if (inTurn && p?.phase !== 'turn') { if (s.flash) $('song').select(); $('song').focus(); }
 
     if (over) {
+      if (p?.phase !== 'roundOver') audio.play('over');
       $('overTitle').textContent = s.endReason === 'time' ? t('roundOverTime', { name: cur.name }) : t('roundOverRefused');
       $('overWord').textContent = `${t('theWord')} : ${s.word}`;
       $('overWord').hidden = !$('overRes').hidden; // la suggestion remplace « Le mot était »
@@ -231,6 +237,7 @@ export function initApp({ stage, debug = false, forcedWord = null }) {
     if (!s) return;
     const ms = s.deadline !== null ? s.deadline - Date.now() : s.remainingMs;
     const sec = Math.max(0, Math.ceil(ms / 1000));
+    tick(sec, s.phase === 'turn' && s.deadline !== null);
     $('sec').textContent = sec;
     $('sec').classList.toggle('low', sec <= 5);
     $('fill').style.width = `${Math.max(0, Math.min(100, (ms / s.turnMs) * 100))}%`;
@@ -266,7 +273,7 @@ export function initApp({ stage, debug = false, forcedWord = null }) {
 
   // ---------- événements ----------
   document.querySelectorAll('[data-lang]').forEach((b) => b.addEventListener('click', () => {
-    setLang(b.dataset.lang); renderHome(); hist.render();
+    setLang(b.dataset.lang); renderHome(); hist.render(); syncSnd();
     const s = ctrl.getState(); if (s) s.phase === 'over' ? renderEnd(s) : renderGame(s, s);
   }));
   $('turnS').addEventListener('input', () => { cfg.turnSec = turnSecOr(+$('turnS').value); renderHome(); });
@@ -285,7 +292,16 @@ export function initApp({ stage, debug = false, forcedWord = null }) {
 
   // chrono : échéance, pas décompte ; onglet caché → pause
   setInterval(() => { ctrl.dispatch({ type: 'TICK' }); updateTimer(); }, 100);
-  document.addEventListener('visibilitychange', () => ctrl.dispatch({ type: document.hidden ? 'PAUSE' : 'RESUME' }));
+  document.addEventListener('visibilitychange', () => { audio.hidden(document.hidden); ctrl.dispatch({ type: document.hidden ? 'PAUSE' : 'RESUME' }); });
+
+  // ---------- son ----------
+  const syncSnd = () => { const m = audio.isMuted(); for (const b of [$('snd'), $('sndG')]) { b.textContent = m ? '🔇' : '🔊'; b.setAttribute('aria-pressed', String(m)); b.setAttribute('aria-label', t(m ? 'soundOn' : 'soundOff')); } };
+  for (const id of ['snd', 'sndG']) $(id).addEventListener('click', () => { audio.mute(!audio.isMuted()); syncSnd(); saveCfg(); }); // aussi pendant la partie
+  // le premier geste débloque l'audio ; petit « pop » sur les boutons et pastilles (pas sur la saisie de texte)
+  document.addEventListener('pointerdown', () => audio.unlock(), { capture: true });
+  document.addEventListener('keydown', () => audio.unlock(), { capture: true });
+  document.addEventListener('click', (e) => { if (e.target.closest?.('button')) audio.play('pop'); });
+  syncSnd();
 
   // ---------- listes et historique ----------
   const sourceLabel = async (src, wl) => {

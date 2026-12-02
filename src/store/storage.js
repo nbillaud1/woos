@@ -55,6 +55,8 @@ export const validCurrent = (v) => v && typeof v === 'object' && v.state && isAr
 
 // Réglages de partie : valeur invalide ou absente → défaut (30 s, 20 tours).
 export const turnSecOr = (v) => (Number.isInteger(v) && v >= 10 && v <= 90 && v % 5 === 0 ? v : 30);
+// Son : seul `false` coupe ; absent ou invalide → activé.
+export const soundOr = (v) => v !== false;
 export const roundsOr = (v) => ([10, 20, 30].includes(v) ? v : 20);
 
 // Historique : les 50 dernières parties, la plus récente en tête.

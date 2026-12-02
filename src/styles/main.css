@@ -65,7 +65,7 @@ input[type=text]{font:inherit;border:4px solid var(--ink);border-radius:999px;pa
 .titles em{font-style:normal;opacity:.65;margin-left:auto;font-size:.85em}
 .titles .no{text-decoration:line-through;opacity:.6}
 @media (max-width:900px){.grid2,.game{grid-template-columns:1fr}.turn{grid-template-columns:1fr}.answer{grid-template-columns:1fr 1fr}.answer input{grid-column:1/-1}
-  .lang{position:static;margin:0 0 .8em auto;width:max-content}.slot{min-height:30vh}.logo{-webkit-text-stroke:3px var(--ink)}}
+  .tools{position:static;margin:0 0 .8em auto;width:max-content}.slot{min-height:30vh}.logo{-webkit-text-stroke:3px var(--ink)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 /* J1 */
 [hidden]{display:none!important}
@@ -154,8 +154,10 @@ textarea{font:inherit;border:4px solid var(--ink);border-radius:var(--r);padding
 .tag{font-size:1.2em;font-weight:500;margin:.4em 0 0;text-align:center}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:clamp(14px,2vw,28px);align-items:start}
 .plist{display:grid;gap:.6em;margin-bottom:.8em}
-.lang{position:absolute;top:clamp(10px,1.6vw,24px);right:clamp(10px,1.6vw,24px);z-index:2;display:flex;border:4px solid var(--ink);border-radius:999px;overflow:hidden;background:#fff;box-shadow:0 4px 0 var(--ink)}
+.tools{position:absolute;top:clamp(10px,1.6vw,24px);right:clamp(10px,1.6vw,24px);z-index:2;display:flex;gap:.6em}
+.lang{position:static;display:flex;border:4px solid var(--ink);border-radius:999px;overflow:hidden;background:#fff;box-shadow:0 4px 0 var(--ink)}
 .lang button{font:inherit;font-weight:700;border:0;background:transparent;padding:.3em .9em;cursor:pointer;min-height:44px;color:var(--ink)}
+.snd button{min-width:44px;padding:.3em .7em}
 .lang button.on{background:var(--ink);color:var(--yellow)}
 .settings{display:grid;gap:.9em}
 .lab{font-weight:600;margin-bottom:.35em;display:block}
@@ -175,7 +177,7 @@ textarea{font:inherit;border:4px solid var(--ink);border-radius:var(--r);padding
 @keyframes rise{from{transform:translateY(100%);opacity:0}}
 @media (max-width:700px){
   .grid2{grid-template-columns:1fr}
-  .lang{position:static;margin:0 0 .8em auto;width:max-content}
+  .tools{position:static;margin:0 0 .8em auto;width:max-content}
   .logo{font-size:4.5em;-webkit-text-stroke:3px var(--ink)}
 }
 .hero .hslot{min-height:0} /* la hauteur mini du mot de jeu (.slot) ne vaut pas pour le titre d'accueil */
