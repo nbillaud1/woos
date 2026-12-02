@@ -81,6 +81,7 @@ export function initApp({ stage, debug = false, forcedWord = null }) {
   document.addEventListener('woos:font', () => { if ($('home').classList.contains('on')) show('home'); });
 
   // ---------- accueil ----------
+  function openSettings(open) { $('setCard').hidden = !open; $('gearBtn').setAttribute('aria-expanded', String(open)); }
   async function renderHome() {
     applyI18n();
     document.querySelectorAll('[data-lang]').forEach((b) => b.classList.toggle('on', b.dataset.lang === getLang()));
@@ -116,6 +117,7 @@ export function initApp({ stage, debug = false, forcedWord = null }) {
     const have = new Set(pool).size, short = have < cfg.rounds;
     $('shortMsg').hidden = !short; $('shortMsg').textContent = short ? t('tooShort', { have, n: cfg.rounds }) : '';
     $('play').disabled = short; // choix : « Jouer » désactivé, pas de plafonnement silencieux
+    if (short) openSettings(true); // sinon « Jouer » grisé sans explication visible
     const d = await loadWords(cfg.wordLang);
     $('fields').replaceChildren(...d.fields.map((f) => {
       const b = el('button', f.label[getLang()], 'chip' + (f.id === cfg.field ? ' sel' : '')); b.type = 'button';
@@ -303,6 +305,7 @@ export function initApp({ stage, debug = false, forcedWord = null }) {
   // ---------- son ----------
   // Icône pop : haut-parleur jaune cerné d'encre ; ondes si le son est actif, croix rouge s'il est coupé (SVG statique, aucune donnée externe).
   const speaker = (on) => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="body" d="M3.5 9.5h4l5-4v13l-5-4h-4z"/>${on ? '<path d="M16 9.5a3.5 3.5 0 0 1 0 5M18.5 6.5a7 7 0 0 1 0 11"/>' : '<path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/>'}</svg>`;
+  $('gearBtn').addEventListener('click', () => openSettings($('setCard').hidden));
   const syncSnd = () => { const m = audio.isMuted(); for (const b of [$('snd'), $('sndG')]) { b.innerHTML = speaker(!m); b.setAttribute('aria-pressed', String(m)); b.setAttribute('aria-label', t(m ? 'soundOn' : 'soundOff')); } };
   for (const id of ['snd', 'sndG']) $(id).addEventListener('click', () => { audio.mute(!audio.isMuted()); syncSnd(); saveCfg(); }); // aussi pendant la partie
   // le premier geste débloque l'audio ; petit « pop » sur les boutons et pastilles (pas sur la saisie de texte)

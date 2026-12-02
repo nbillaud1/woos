@@ -209,3 +209,13 @@ textarea{font:inherit;border:4px solid var(--ink);border-radius:var(--r);padding
 .stp:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
 .stp:disabled{opacity:.35;cursor:default;transform:none}
 #turnOut{min-width:3.6em;text-align:center;font-family:'Baloo 2',sans-serif;font-weight:800;font-size:1.5em}
+.gear{width:52px;height:52px;display:grid;place-items:center;padding:0;border:4px solid var(--ink);border-radius:50%;background:#fff;box-shadow:0 4px 0 var(--ink);cursor:pointer;transition:transform .3s}
+.gear svg{width:30px;height:30px}
+.gear[aria-expanded="true"]{background:var(--yellow)}
+.gear[aria-expanded="true"] svg{transform:rotate(22.5deg)}
+.gear:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+@media (prefers-reduced-motion:reduce){.gear,.gear svg{transition:none}}
+/* Réglages fermés : une seule colonne centrée (joueurs puis « Jouer ») */
+@media (min-width:901px){.grid2:has(> .settings[hidden]){grid-template-columns:minmax(0,560px);justify-content:center;grid-template-areas:"p" "c"}}
+.settings[hidden]{display:none} /* .settings est en grid : sans ça, [hidden] ne masque rien */
+.gear svg{transition:transform .3s}
