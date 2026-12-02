@@ -31,9 +31,14 @@ export function createStage(canvas, slotEl, { showFps = false } = {}) {
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
+    place();
+  }
+
+  // Le canevas est fixe : le mot doit suivre sa case quand la page défile, sinon il reste collé en haut.
+  function place() {
     if (!word) return;
     const r = slotEl.getBoundingClientRect();
-    const f = fitWord(r, { width: w, height: h }, CAM, word.box);
+    const f = fitWord(r, { width: window.innerWidth, height: window.innerHeight }, CAM, word.box);
     word.group.scale.setScalar(f.scale);
     word.group.position.set(f.x, f.y, 0);
     slotEl.dataset.fit = JSON.stringify({ scale: +f.scale.toFixed(3), x: +f.x.toFixed(2), y: +f.y.toFixed(2) });
@@ -69,6 +74,7 @@ export function createStage(canvas, slotEl, { showFps = false } = {}) {
   }
 
   window.addEventListener('resize', layout);
+  window.addEventListener('scroll', place, { passive: true });
   const ro = new ResizeObserver(layout);
   ro.observe(slotEl);
   document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
