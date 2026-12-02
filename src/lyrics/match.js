@@ -45,3 +45,15 @@ export function verdict(results, word) {
   }
   return { status: sawLyrics ? 'invalid' : 'unknown', track: null, artist: null, line: null };
 }
+
+// Première chanson dont les paroles contiennent le mot et dont le titre n'a pas déjà été cité ; sinon null.
+// Ne garde que titre, artiste et la ligne d'affichage (jamais les paroles entières).
+export function pickSuggestion(results, word, citedTitles = []) {
+  const seen = new Set(citedTitles.map(normalizeTitle));
+  for (const r of Array.isArray(results) ? results : []) {
+    if (!r || r.instrumental || typeof r.plainLyrics !== 'string' || !r.trackName || seen.has(normalizeTitle(r.trackName))) continue;
+    const line = findLine(r.plainLyrics, word);
+    if (line) return { title: r.trackName, artist: r.artistName ?? '', line };
+  }
+  return null;
+}

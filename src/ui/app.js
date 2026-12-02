@@ -1,5 +1,6 @@
 import { createController } from '../controller.js';
 import { searchLyrics } from '../lyrics/client.js';
+import { createSuggester } from '../lyrics/suggest.js';
 import { splitLine } from '../lyrics/match.js';
 import { winners, podium } from '../core/game.js';
 import { drawWords } from '../core/words.js';
@@ -45,6 +46,8 @@ export function initApp({ stage, debug = false, forcedWord = null }) {
   let lastGlow = 0, glowTimer = 0;
   let dups = [], dupRound = 0, dupSeq = 0; // doublons refusés du tour (affichage barré seulement, non sauvegardés)
 
+  const suggester = createSuggester(searchLyrics);
+  let sugKey = ''; // manche déjà interrogée (une seule recherche par fin de manche)
   const ctrl = createController({ search: searchLyrics, debug, onState: (s, p) => { renderGame(s, p); persist(s, p); } });
 
   // Après chaque étape : partie en cours sauvegardée (sans paroles) ; à la fin : historique, puis effacement.
@@ -154,7 +157,7 @@ export function initApp({ stage, debug = false, forcedWord = null }) {
   }
 
   function renderGame(s, p) {
-    if (s.phase === 'over') { renderEnd(s); return; }
+    if (s.phase === 'over') { suggester.cancel(); sugKey = ''; renderEnd(s); return; }
     if (!p || p.round !== s.round || p.word !== s.word) {
       stage.setWord(s.word);
       $('slot').setAttribute('aria-label', s.word);
@@ -197,11 +200,27 @@ export function initApp({ stage, debug = false, forcedWord = null }) {
       } else line.textContent = t('judged');
       $('song').value = '';
     } else if (p?.phase === 'shown') $('glow').className = '';
+    if (!over) { suggester.cancel(); sugKey = ''; }
     if (inTurn && p?.phase !== 'turn') { if (s.flash) $('song').select(); $('song').focus(); }
 
     if (over) {
       $('overTitle').textContent = s.endReason === 'time' ? t('roundOverTime', { name: cur.name }) : t('roundOverRefused');
       $('overWord').textContent = `${t('theWord')} : ${s.word}`;
+      $('overWord').hidden = !$('overRes').hidden; // la suggestion remplace « Le mot était »
+      const key = `${s.round}|${s.word}`;
+      if (key !== sugKey) {
+        sugKey = key;
+        $('overRes').hidden = true; $('overSug').hidden = false; $('overSugT').textContent = t('suggesting');
+        suggester.start(s.word, s.cited.map((c) => c.title), (sg) => {
+          $('overSug').hidden = true;
+          if (!sg) return; // rien, erreur ou délai : « Le mot était » reste
+          const x = splitLine(sg.line, s.word);
+          $('overWord').hidden = true;
+          $('oTitle').textContent = `${t('suggestion')} : ${sg.title}${sg.artist ? ' — ' + sg.artist : ''}`;
+          $('oLine').replaceChildren(x.before, el('mark', x.match), x.after);
+          $('overRes').hidden = false;
+        });
+      }
       $('next').textContent = s.round >= s.rounds ? t('seeResults') : t('nextRound');
     }
     updateTimer();

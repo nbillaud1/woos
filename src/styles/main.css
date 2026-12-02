@@ -75,7 +75,8 @@ input[type=text]{font:inherit;border:4px solid var(--ink);border-radius:999px;pa
 .res{grid-column:1/-1;background:var(--cream);border:3px solid var(--ink);border-radius:16px;padding:.6em .9em}
 .res .rt{font-family:'Baloo 2',sans-serif;font-weight:800;font-size:1.3em}
 .res .rl{font-style:italic;margin-top:.2em}
-.res mark{background:var(--yellow);color:var(--ink);border-radius:6px;padding:0 .2em;font-style:normal;font-weight:700}
+.over .res{text-align:left;max-width:100%}.sug{display:flex;align-items:center;gap:.5em;margin:0}.sug .spin{width:1em;height:1em;border-width:3px}
+.res mark,.over .res mark{background:var(--yellow);color:var(--ink);border-radius:6px;padding:0 .2em;font-style:normal;font-weight:700}
 .over{text-align:center;display:grid;gap:.6em;justify-items:center}
 .over h2{justify-content:center;margin:0}
 .spin{width:1.4em;height:1.4em;border:4px solid var(--ink);border-top-color:var(--yellow);border-radius:50%;animation:spin .8s linear infinite}
@@ -161,7 +162,7 @@ textarea{font:inherit;border:4px solid var(--ink);border-radius:var(--r);padding
 .cta{text-align:center;padding:.2em 0 1em}
 .hero.three .hslot{height:clamp(100px,20vh,200px)}
 .chip{min-height:44px}
-.res .rt,.res .rl,.titles li,.hist div,.hlist li,.over p,.score li{overflow-wrap:anywhere}
+.res .rt,.res .rl,.sug,.titles li,.hist div,.hlist li,.over p,.score li{overflow-wrap:anywhere}
 .game.shown .slot{min-height:clamp(100px,16vh,220px)}
 .score b{line-height:1}
 .end .score li{text-align:left}

@@ -8,7 +8,7 @@ export default {
   dup: 'Titre déjà cité ce tour. Retente !', unknown: 'Titre introuvable : les joueurs tranchent.',
   accept: 'Acceptée ✓', refuse: 'Refusée ✗', judged: 'Accepté par les joueurs',
   scores: 'Scores', cited: 'Titres cités', noCited: 'Aucun titre pour l’instant',
-  roundOverTime: 'Temps écoulé pour {name} !', roundOverRefused: 'Chanson refusée : tour terminé.', theWord: 'Le mot était',
+  roundOverTime: 'Temps écoulé pour {name} !', roundOverRefused: 'Chanson refusée : tour terminé.', theWord: 'Le mot était', suggesting: 'Recherche d’une chanson…', suggestion: 'Une chanson possible',
   nextRound: 'Tour suivant', seeResults: 'Voir le résultat',
   wins: '{names} gagne !', winsMany: '{names} gagnent !', ranking: 'Classement', history: 'Titres cités par tour', noTitles: 'aucun titre',
   again: 'Rejouer', menu: 'Accueil', pts: '{n} pt(s)', langLabel: 'Langue / Language', quit: 'Quitter', rank: 'Rang {n}',

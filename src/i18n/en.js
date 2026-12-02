@@ -8,7 +8,7 @@ export default {
   dup: 'Title already used this round. Try again!', unknown: 'Title not found: players decide.',
   accept: 'Accepted ✓', refuse: 'Refused ✗', judged: 'Accepted by the players',
   scores: 'Scores', cited: 'Titles used', noCited: 'No titles yet',
-  roundOverTime: 'Time is up for {name}!', roundOverRefused: 'Song refused: round over.', theWord: 'The word was',
+  roundOverTime: 'Time is up for {name}!', roundOverRefused: 'Song refused: round over.', theWord: 'The word was', suggesting: 'Looking for a song…', suggestion: 'A possible song',
   nextRound: 'Next round', seeResults: 'See results',
   wins: '{names} wins!', winsMany: '{names} win!', ranking: 'Ranking', history: 'Titles used per round', noTitles: 'no title',
   again: 'Play again', menu: 'Home', pts: '{n} pt(s)', langLabel: 'Langue / Language', quit: 'Quit', rank: 'Rank {n}',
