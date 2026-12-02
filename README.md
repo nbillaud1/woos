@@ -1,26 +1,41 @@
 # wOOs
 
-Jeu de soirée sur un écran partagé : un mot est tiré, chaque joueur cite à son tour une chanson dont les paroles contiennent ce mot exact (vérifié via LRCLIB). État : jalon J2 (persistance et finitions), voir `docs/JOURNAL.md`.
+Jeu de soirée sur un écran partagé (PC ou télé). Un mot est tiré ; chaque joueur, à son tour, a 30 s pour citer une chanson dont les paroles contiennent ce mot exact. L'app vérifie les paroles via LRCLIB : vert = validé (+1), rouge = on retente, introuvable = les joueurs tranchent. 20 tours, 1 à 8 joueurs, interface FR ou EN, mots FR, EN ou ES.
 
-## Lancer
+État : livré en local le 2026-12-02 (jalon J3). Détail des jalons : `docs/JOURNAL.md`.
+
+## Jouer
+
+Il faut Node (testé avec 24.11.1) et une connexion internet (vérification des paroles).
 
 ```
 npm install
-npm run dev       # http://localhost:4181 ; en dev, ?word=ÉTÉ affiche un autre mot
-npm test          # Vitest (aucun accès réseau)
-npm run build     # sortie dans dist/
-npm run preview
+npm run build
+npm run preview   # ouvrir l'adresse affichée (http://localhost:4173 par défaut)
 ```
 
-## Taille du build (J0, mesurée par Vite)
+Ouvrir `dist/index.html` directement (file://) ne marche pas : passer par `npm run preview`.
 
-J0 : JS gzip 184,74 ko au total. J2 : `index` 142,34 ko + `TTFLoader` 51,70 ko + données de mots 6,1 ko = 200,15 ko ; CSS 15,10 ko (voir `docs/JOURNAL.md`).
+## Développer
 
-## Notes
+```
+npm run dev          # http://localhost:4181 en général ; en dev, ?word=ÉTÉ force le mot
+npm test             # Vitest, sans réseau
+npm run check:words  # valide src/data/{fr,en,es}.json
+```
+
+Paramètres d'URL : `?fps` affiche un compteur d'images par seconde, `?debug` la durée de chaque vérification LRCLIB dans la console.
+
+## Données
+
+Listes perso, réglages, historique (50 dernières parties) et partie en cours restent dans le localStorage du navigateur (clés `woos.v1.*`). Aucune parole n'est stockée ; seul le titre part vers `https://lrclib.net`.
+
+## Notes techniques
 
 - `three` est épinglé à `0.160.0` : les versions récentes de `TTFLoader` chargent opentype.js depuis un CDN.
-- Polices Fredoka et Baloo 2 servies localement via `@fontsource`. Seul appel réseau prévu : `https://lrclib.net`.
+- Polices Fredoka et Baloo 2 servies localement via `@fontsource`.
+- Build J3 : JS gzip 145 ko + 52 ko (TTFLoader) + données de mots 6 ko ; CSS 16 ko.
 
-`npm run check:words` valide `src/data/{fr,en,es}.json` (format, doublons, lettres seulement, longueur 2–12, minimums). `?debug` affiche dans la console la durée de chaque vérification LRCLIB.
+## Plus tard
 
-`?fps` affiche un compteur de fps. Les listes perso, réglages, historique et partie en cours sont dans le localStorage (clés `woos.v1.*`), jamais de paroles.
+Temps de réponse réglable, thèmes générés à partir d'un mot, sons et musique, mode équipes, mise en ligne.
