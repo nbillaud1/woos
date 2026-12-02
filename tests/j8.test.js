@@ -75,23 +75,35 @@ describe('selectBest', () => {
 });
 
 describe('createSuggester J8', () => {
-  const dz = async () => [{ title: 'Low', artist: 'L' }, { title: 'Top', artist: 'T' }];
-  const search = async (t, o) => (o.param === 'track_name' ? [R(t, o.artist, t === 'Top' ? 'a word b' : 'nothing')] : [R('Q', 'QA', 'word')]);
+  const dz = async () => [{ title: 'Low word', artist: 'L' }, { title: 'Top word', artist: 'T' }];
+  const search = async (t, o) => (o.param === 'track_name' ? [R(t, o.artist, t === 'Top word' ? 'a word b' : 'nothing')] : [R('Q', 'QA', 'word')]);
   it('Deezer : le plus connu valide', async () => {
     const got = vi.fn(); await createSuggester(search, { sources: [dz] }).start('word', [], got);
-    expect(got).toHaveBeenCalledWith({ title: 'Top', artist: 'T', line: 'a word b' });
+    expect(got).toHaveBeenCalledWith({ title: 'Top word', artist: 'T', line: 'a word b' });
   });
   it('titre déjà cité sauté', async () => {
-    const got = vi.fn(); await createSuggester(search, { sources: [dz] }).start('word', ['top'], got);
+    const got = vi.fn(); await createSuggester(search, { sources: [dz] }).start('word', ['top word'], got);
     expect(got).toHaveBeenCalledWith({ title: 'Q', artist: 'QA', line: 'word' }); // retombe sur LRCLIB q
   });
   it('chaîne Deezer vide → iTunes', async () => {
     const got = vi.fn(); await createSuggester(search, { sources: [async () => [], dz] }).start('word', [], got);
-    expect(got.mock.calls[0][0].title).toBe('Top');
+    expect(got.mock.calls[0][0].title).toBe('Top word');
   });
   it('tout vide → LRCLIB q', async () => {
     const got = vi.fn(); await createSuggester(search, { sources: [async () => [], async () => []] }).start('word', [], got);
     expect(got.mock.calls[0][0].title).toBe('Q');
+  });
+  it('peu d’appels LRCLIB : titres sans le mot ignorés, 3 vérifications au plus (429 vu avec 25)', async () => {
+    const many = async () => [...Array(25)].map((_, i) => ({ title: i % 2 ? `Secret ${i}` : `word ${i}`, artist: `A${i}` }));
+    const s2 = vi.fn(async (t, o) => (o.param === 'q' ? [] : [R(t, o.artist, 'nothing')]));
+    await createSuggester(s2, { sources: [many] }).start('word', [], () => {});
+    expect(s2.mock.calls.filter(([, o]) => o.param === 'track_name').length).toBe(3);
+    expect(s2.mock.calls.some(([t]) => t.startsWith('Secret'))).toBe(false);
+  });
+  it('déjà dans les résultats LRCLIB q : aucun appel de plus', async () => {
+    const s3 = vi.fn(async (t, o) => (o.param === 'q' ? [R('Low word', 'L', 'x'), R('Top word', 'T', 'a word b')] : []));
+    const got = vi.fn(); await createSuggester(s3, { sources: [dz] }).start('word', [], got);
+    expect(got.mock.calls[0][0].title).toBe('Top word'); expect(s3).toHaveBeenCalledTimes(1);
   });
   it('budget dépassé → null', async () => {
     const slow = (t, o) => new Promise(() => {});
