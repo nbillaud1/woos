@@ -108,7 +108,7 @@ export function initApp({ stage, debug = false, forcedWord = null }) {
       const b = el('button', `${l.name} (${l.lang.toUpperCase()})`, 'chip' + (l.id === cfg.listId ? ' sel' : '')); b.type = 'button';
       b.addEventListener('click', () => { cfg.listId = l.id; renderHome(); }); return b;
     }) : [el('span', t('listEmpty'))]));
-    $('turnS').value = cfg.turnSec;
+    $('turnDown').disabled = cfg.turnSec <= 10; $('turnUp').disabled = cfg.turnSec >= 90;
     $('turnOut').textContent = t('nSec', { n: cfg.turnSec });
     document.querySelectorAll('[data-rounds]').forEach((b) => b.classList.toggle('sel', +b.dataset.rounds === cfg.rounds));
     saveCfg();
@@ -280,7 +280,9 @@ export function initApp({ stage, debug = false, forcedWord = null }) {
     setLang(b.dataset.lang); renderHome(); hist.render(); syncSnd();
     const s = ctrl.getState(); if (s) s.phase === 'over' ? renderEnd(s) : renderGame(s, s);
   }));
-  $('turnS').addEventListener('input', () => { cfg.turnSec = turnSecOr(+$('turnS').value); renderHome(); });
+  const stepTurn = (d) => { cfg.turnSec = turnSecOr(Math.min(90, Math.max(10, cfg.turnSec + d))); renderHome(); }; // renderHome sauvegarde déjà
+  $('turnDown').addEventListener('click', () => stepTurn(-5));
+  $('turnUp').addEventListener('click', () => stepTurn(5));
   document.querySelectorAll('[data-rounds]').forEach((b) => b.addEventListener('click', () => { cfg.rounds = +b.dataset.rounds; renderHome(); }));
   document.querySelectorAll('[data-src]').forEach((b) => b.addEventListener('click', () => { cfg.source = b.dataset.src; renderHome(); }));
   document.querySelectorAll('[data-wl]').forEach((b) => b.addEventListener('click', () => { cfg.wordLang = b.dataset.wl; renderHome(); }));

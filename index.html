@@ -38,8 +38,8 @@
         <div id="wlBox"><span class="lab" data-i="wordLang"></span>
           <div class="chips" id="wlang"><button class="chip" type="button" data-wl="fr">FR</button><button class="chip" type="button" data-wl="en">EN</button><button class="chip" type="button" data-wl="es">ES</button></div></div>
         <div class="knobs">
-          <div class="knob"><label class="lab" for="turnS"><span data-i="turnTime"></span> : <output id="turnOut" for="turnS">30 s</output></label>
-            <input type="range" id="turnS" min="10" max="90" step="5" value="30"></div>
+          <div class="knob"><span class="lab" id="turnLab" data-i="turnTime"></span>
+            <div class="stepper" role="group" aria-labelledby="turnLab"><button type="button" class="stp" id="turnDown" data-ia="lessTime"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><output id="turnOut" aria-live="polite">30 s</output><button type="button" class="stp" id="turnUp" data-ia="moreTime"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>
           <div class="knob"><span class="lab" id="roundsLab" data-i="roundsLabel"></span>
             <div class="chips" id="rounds" role="group" aria-labelledby="roundsLab"><button class="chip" type="button" data-rounds="10">10</button><button class="chip" type="button" data-rounds="20">20</button><button class="chip" type="button" data-rounds="30">30</button></div></div>
         </div>
