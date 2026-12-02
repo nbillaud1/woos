@@ -141,3 +141,42 @@ textarea{font:inherit;border:4px solid var(--ink);border-radius:var(--r);padding
 .end{max-width:960px;margin:0 auto;display:grid;gap:1.2em;text-align:center}
 .crown{font-family:'Baloo 2',sans-serif;font-weight:800;font-size:clamp(2.4em,6vw,4.4em);line-height:1.1;-webkit-text-stroke:4px var(--ink);paint-order:stroke fill;color:var(--yellow);text-shadow:0 6px 0 var(--ink)}
 @media (max-width:700px){#quit,#song,#submit,.btn.small{min-height:46px}.answer input,.answer .btn{height:auto;min-height:46px}}
+/* J3 : accueil, podium et correctifs du test J2 (règles de base reprises de la maquette) */
+.home{max-width:1200px;margin:0 auto;display:grid;gap:clamp(10px,1.6vw,24px)}
+.hero{text-align:center;padding-top:clamp(0px,2vh,24px)}
+.logo{font-family:'Baloo 2',sans-serif;font-weight:800;font-size:clamp(4.5em,12vw,9em);line-height:.9;letter-spacing:.02em;
+  -webkit-text-stroke:5px var(--ink);paint-order:stroke fill;text-shadow:0 8px 0 var(--ink);display:inline-flex}
+.logo span{display:inline-block;animation:bounce 1.6s ease-in-out infinite}
+.logo span:nth-child(1){color:var(--red)}.logo span:nth-child(2){color:var(--yellow);animation-delay:.15s}
+.logo span:nth-child(3){color:var(--yellow);animation-delay:.3s}.logo span:nth-child(4){color:var(--blue);animation-delay:.45s}
+@keyframes bounce{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-.14em) rotate(3deg)}}
+.tag{font-size:1.2em;font-weight:500;margin:.4em 0 0;text-align:center}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:clamp(14px,2vw,28px);align-items:start}
+.plist{display:grid;gap:.6em;margin-bottom:.8em}
+.lang{position:absolute;top:clamp(10px,1.6vw,24px);right:clamp(10px,1.6vw,24px);z-index:2;display:flex;border:4px solid var(--ink);border-radius:999px;overflow:hidden;background:#fff;box-shadow:0 4px 0 var(--ink)}
+.lang button{font:inherit;font-weight:700;border:0;background:transparent;padding:.3em .9em;cursor:pointer;min-height:44px;color:var(--ink)}
+.lang button.on{background:var(--ink);color:var(--yellow)}
+.settings{display:grid;gap:.9em}
+.lab{font-weight:600;margin-bottom:.35em;display:block}
+.cta{text-align:center;padding:.2em 0 1em}
+.hero.three .hslot{height:clamp(100px,20vh,200px)}
+.chip{min-height:44px}
+.res .rt,.res .rl,.titles li,.hist div,.hlist li,.over p,.score li{overflow-wrap:anywhere}
+.game.shown .slot{min-height:clamp(100px,16vh,220px)}
+.score b{line-height:1}
+.end .score li{text-align:left}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:.8em;margin:.4em 0}
+.step{width:clamp(90px,16vw,170px);border:4px solid var(--ink);border-bottom:0;border-radius:18px 18px 0 0;padding:.6em .3em;display:grid;gap:.2em;place-items:center;align-content:start;font-weight:700;overflow-wrap:anywhere;animation:rise .8s cubic-bezier(.3,1.5,.5,1) backwards}
+.step .avs{display:flex;flex-wrap:wrap;justify-content:center;gap:.2em}
+.step .avatar{width:2.2em;height:2.2em}
+.step.p1{order:2;min-height:12em;background:var(--yellow)}.step.p2{order:1;min-height:9em;background:#cfe1ff;animation-delay:.15s}.step.p3{order:3;min-height:7em;background:#ffd0d1;animation-delay:.3s}
+.step big{font-family:'Baloo 2',sans-serif;font-size:1.8em;line-height:1}
+@keyframes rise{from{transform:translateY(100%);opacity:0}}
+@media (max-width:700px){
+  .grid2{grid-template-columns:1fr}
+  .lang{position:static;margin:0 0 .8em auto;width:max-content}
+  .logo{font-size:4.5em;-webkit-text-stroke:3px var(--ink)}
+}
+.hero .hslot{min-height:0} /* la hauteur mini du mot de jeu (.slot) ne vaut pas pour le titre d'accueil */
+@media (min-width:701px) and (max-height:820px){.hero.three .hslot{height:15vh}.home{gap:10px}.btn.xl{font-size:1.7em}.cta{padding-bottom:.4em}.plist{gap:.45em}}
+.titles em{white-space:nowrap;overflow-wrap:normal}

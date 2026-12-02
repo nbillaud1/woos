@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { buildWord, fitWord } from './word3d.js';
+import { createDecor } from './decor.js';
 
 const CAM = { fov: 40, z: 16 };
 
@@ -17,6 +18,7 @@ export function createStage(canvas, slotEl, { showFps = false } = {}) {
   const sun = new THREE.DirectionalLight(0xffffff, 2.2);
   sun.position.set(4, 6, 10);
   scene.add(sun);
+  const decor = createDecor(scene);
 
   let font = null, keep = false, text = '', word = null, raf = 0, level = 0, frames = 0, t0 = 0;
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -51,6 +53,7 @@ export function createStage(canvas, slotEl, { showFps = false } = {}) {
     const t = reduce.matches ? 0 : ms / 1000; // reduced-motion : mot et caméra immobiles
     camera.position.x = Math.sin(t * 0.5) * 0.3;
     camera.lookAt(0, 0, 0);
+    decor.update(t);
     word?.update(t);
     renderer.render(scene, camera);
     if (!t0) t0 = ms;

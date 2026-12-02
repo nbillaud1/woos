@@ -76,6 +76,17 @@ export function step(s, a) {
   }
 }
 
+// Podium : les 3 meilleurs scores distincts, un échelon par score (les ex æquo le partagent). [{score, players:[{name,i}]}]
+export function podium(players) {
+  const steps = [];
+  players.map((p, i) => ({ name: p.name, i, score: p.score })).sort((a, b) => b.score - a.score).forEach((p) => {
+    const last = steps[steps.length - 1];
+    if (last?.score === p.score) last.players.push({ name: p.name, i: p.i });
+    else if (steps.length < 3) steps.push({ score: p.score, players: [{ name: p.name, i: p.i }] });
+  });
+  return steps;
+}
+
 // Ex æquo : tous les joueurs au meilleur score.
 export function winners(s) {
   const max = Math.max(...s.players.map((p) => p.score));

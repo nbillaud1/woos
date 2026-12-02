@@ -1,7 +1,7 @@
 import { createController } from '../controller.js';
 import { searchLyrics } from '../lyrics/client.js';
 import { splitLine } from '../lyrics/match.js';
-import { winners } from '../core/game.js';
+import { winners, podium } from '../core/game.js';
 import { drawWords } from '../core/words.js';
 import { SHOWN_MS } from '../core/game.js';
 import { t, setLang, getLang, applyI18n } from '../i18n/index.js';
@@ -43,6 +43,7 @@ export function initApp({ stage, debug = false, forcedWord = null }) {
   const curList = () => (cfg.source === 'list' ? lists.find((l) => l.id === cfg.listId) : null);
   let meta = null; // réglages de la partie en cours (pour l'historique, y compris après reprise)
   let lastGlow = 0, glowTimer = 0;
+  let dups = [], dupRound = 0, dupSeq = 0; // doublons refusés du tour (affichage barré seulement, non sauvegardés)
 
   const ctrl = createController({ search: searchLyrics, debug, onState: (s, p) => { renderGame(s, p); persist(s, p); } });
 
@@ -112,6 +113,7 @@ export function initApp({ stage, debug = false, forcedWord = null }) {
     const d = await loadWords(wordLang);
     const pool = list ? list.words : cfg.source === 'field' ? d.fields.find((f) => f.id === cfg.field).words : d.random;
     meta = { wordLang, source: list ? { type: 'list', id: list.id, name: list.name } : { type: cfg.source, id: cfg.source === 'field' ? cfg.field : null } };
+    dups = []; dupSeq = 0;
     const words = forcedWord ? Array(ROUNDS).fill(forcedWord) : drawWords(pool, ROUNDS);
     show('game');
     ctrl.dispatch({ type: 'START', players: cfg.players.map((_, i) => name(i)), words });
@@ -144,7 +146,11 @@ export function initApp({ stage, debug = false, forcedWord = null }) {
       stage.setWord(s.word);
       $('slot').setAttribute('aria-label', s.word);
     }
+    if (s.round !== dupRound) { dups = []; dupRound = s.round; }
+    if (s.flash === 'dup' && s.flashSeq !== dupSeq) { dupSeq = s.flashSeq; dups.push($('song').value.trim()); }
     applyI18n($('game'));
+    $('game').classList.toggle('shown', s.phase === 'shown');
+    $('form').hidden = s.phase === 'shown'; // le résultat vert reste visible sans défiler
     $('round').textContent = t('round', { n: s.round, max: s.rounds });
     const cur = s.players[s.current];
     $('avatar').replaceWith(Object.assign(avatar(cur.name, s.current), { id: 'avatar' }));
@@ -152,7 +158,8 @@ export function initApp({ stage, debug = false, forcedWord = null }) {
     $('scores').replaceChildren(...s.players.map((pl, i) => {
       const li = el('li', null, i === s.current ? 'cur' : ''); li.append(avatar(pl.name, i), document.createTextNode(pl.name), el('b', String(pl.score))); return li;
     }));
-    $('titles').replaceChildren(...(s.cited.length ? s.cited.map((c) => { const li = el('li', '♪ ' + c.title); li.append(el('em', stateName(s, c.player))); return li; }) : [el('li', t('noCited'))]));
+    const dupLis = dups.map((d) => { const li = el('li', '♪ ' + d, 'no'); li.append(el('em', cur.name)); return li; });
+    $('titles').replaceChildren(...(s.cited.length || dupLis.length ? [...s.cited.map((c) => { const li = el('li', '♪ ' + c.title); li.append(el('em', stateName(s, c.player))); return li; }), ...dupLis] : [el('li', t('noCited'))]));
 
     const over = s.phase === 'roundOver';
     $('turnCard').hidden = over;
@@ -206,6 +213,12 @@ export function initApp({ stage, debug = false, forcedWord = null }) {
     $('glow').className = '';
     const w = winners(s);
     $('crown').textContent = '🏆 ' + t(w.length > 1 ? 'winsMany' : 'wins', { names: w.join(' & ') });
+    $('podium').replaceChildren(...podium(s.players).map((st, k) => {
+      const d = el('div', null, `step p${k + 1}`), names = el('span', st.players.map((p) => p.name).join(' & '), 'pn');
+      const av = el('span', null, 'avs'); av.append(...st.players.map((p) => avatar(p.name, p.i)));
+      d.append(av, names, el('big', String(st.score))); return d;
+    })); // ordre visuel 2-1-3 réglé en CSS (order), l'ordre du DOM reste 1-2-3
+    $('rankCard').hidden = s.players.length <= 3;
     const sorted = s.players.map((pl, i) => ({ ...pl, i })).sort((a, b) => b.score - a.score);
     let rank = 0;
     $('rank').replaceChildren(...sorted.map((pl, k) => {
