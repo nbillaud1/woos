@@ -2,7 +2,7 @@ export default {
   tag: 'Un mot. Une chanson. Trente secondes !',
   players: 'Joueurs', addPlayer: 'Ajouter un joueur', newPlayer: 'Nouveau joueur…', removePlayer: 'Retirer {name}', playerN: 'Joueur {n}',
   settings: 'Réglages', source: 'Source des mots', srcRandom: 'Aléatoire', srcField: 'Champ lexical', field: 'Champ',
-  wordLang: 'Langue des mots', rules: '{n} tours · 30 s', play: 'Jouer !',
+  wordLang: 'Langue des mots', turnTime: 'Temps par joueur', roundsLabel: 'Nombre de tours', nSec: '{n} s', nRounds: '{n} tours', tooShort: 'Cette source n’a que {have} mots : il en faut {n} pour {n} tours. Choisis moins de tours ou une autre source.', play: 'Jouer !',
   round: 'Tour {n}/{max}', turnOf: '{name}, à toi de jouer', song: 'Titre de la chanson…', songLabel: 'Titre', submit: 'Soumettre',
   checking: 'Vérification des paroles…', absent: 'Le mot « {word} » n’apparaît pas dans les paroles. Retente !',
   dup: 'Titre déjà cité ce tour. Retente !', unknown: 'Titre introuvable : les joueurs tranchent.',

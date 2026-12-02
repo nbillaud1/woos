@@ -5,12 +5,11 @@ import { winners, podium } from '../core/game.js';
 import { drawWords } from '../core/words.js';
 import { SHOWN_MS } from '../core/game.js';
 import { t, setLang, getLang, applyI18n } from '../i18n/index.js';
-import { createStore, validSettings, validLists, validCurrent, addHistory, snapshotGame } from '../store/storage.js';
+import { createStore, turnSecOr, roundsOr, validSettings, validLists, validCurrent, addHistory, snapshotGame } from '../store/storage.js';
 import { $, el, avatar } from './dom.js';
 import { initEditor } from './editor.js';
 import { initHistory } from './history.js';
 
-const ROUNDS = 20;
 const loaders = { fr: () => import('../data/fr.json'), en: () => import('../data/en.json'), es: () => import('../data/es.json') };
 const dataCache = {};
 const loadWords = async (l) => (dataCache[l] ??= (await loaders[l]()).default);
@@ -22,9 +21,10 @@ export function initApp({ stage, debug = false, forcedWord = null }) {
   if (!store.available()) warn('unavailable');
 
   // source : 'random' | 'field' | 'list' ; field = id du champ ; listId = id de la liste perso (réglage `source:{type,id}`)
-  const cfg = { wordLang: 'fr', source: 'random', field: 'love', listId: null, players: ['', '', ''] };
+  const cfg = { wordLang: 'fr', source: 'random', field: 'love', listId: null, players: ['', '', ''], turnSec: 30, rounds: 20 };
   const saved = store.load('settings', null, validSettings);
   if (saved) {
+    cfg.turnSec = turnSecOr(saved.turnSec); cfg.rounds = roundsOr(saved.rounds);
     if (['fr', 'en', 'es'].includes(saved.wordLang)) cfg.wordLang = saved.wordLang;
     if (['random', 'field', 'list'].includes(saved.source?.type)) {
       cfg.source = saved.source.type;
@@ -39,7 +39,7 @@ export function initApp({ stage, debug = false, forcedWord = null }) {
   let history = store.load('history', [], Array.isArray);
   const saveLists = (l) => { lists = l; store.save('lists', lists); renderHome(); };
   const saveCfg = () => store.save('settings', { uiLang: getLang(), wordLang: cfg.wordLang,
-    source: { type: cfg.source, id: cfg.source === 'field' ? cfg.field : cfg.source === 'list' ? cfg.listId : null }, players: cfg.players });
+    source: { type: cfg.source, id: cfg.source === 'field' ? cfg.field : cfg.source === 'list' ? cfg.listId : null }, players: cfg.players, turnSec: cfg.turnSec, rounds: cfg.rounds });
   const curList = () => (cfg.source === 'list' ? lists.find((l) => l.id === cfg.listId) : null);
   let meta = null; // réglages de la partie en cours (pour l'historique, y compris après reprise)
   let lastGlow = 0, glowTimer = 0;
@@ -51,7 +51,7 @@ export function initApp({ stage, debug = false, forcedWord = null }) {
   function persist(s, p) {
     if (s.phase !== 'over') { store.save('current', { ...snapshotGame(s, ctrl.getRounds(), Date.now()), meta }); return; }
     if (p?.phase !== 'over' && meta) {
-      history = addHistory(history, { date: new Date().toISOString(), wordLang: meta.wordLang, source: meta.source,
+      history = addHistory(history, { date: new Date().toISOString(), wordLang: meta.wordLang, source: meta.source, rounds: s.rounds, turnSec: Math.round(s.turnMs / 1000),
         players: s.players.map(({ name, score }) => ({ name, score })), winners: winners(s) });
       store.save('history', history);
     }
@@ -97,7 +97,14 @@ export function initApp({ stage, debug = false, forcedWord = null }) {
       const b = el('button', `${l.name} (${l.lang.toUpperCase()})`, 'chip' + (l.id === cfg.listId ? ' sel' : '')); b.type = 'button';
       b.addEventListener('click', () => { cfg.listId = l.id; renderHome(); }); return b;
     }) : [el('span', t('listEmpty'))]));
+    $('turnS').value = cfg.turnSec;
+    $('turnOut').textContent = t('nSec', { n: cfg.turnSec });
+    document.querySelectorAll('[data-rounds]').forEach((b) => b.classList.toggle('sel', +b.dataset.rounds === cfg.rounds));
     saveCfg();
+    const { pool } = await resolveSource();
+    const have = new Set(pool).size, short = have < cfg.rounds;
+    $('shortMsg').hidden = !short; $('shortMsg').textContent = short ? t('tooShort', { have, n: cfg.rounds }) : '';
+    $('play').disabled = short; // choix : « Jouer » désactivé, pas de plafonnement silencieux
     const d = await loadWords(cfg.wordLang);
     $('fields').replaceChildren(...d.fields.map((f) => {
       const b = el('button', f.label[getLang()], 'chip' + (f.id === cfg.field ? ' sel' : '')); b.type = 'button';
@@ -106,17 +113,23 @@ export function initApp({ stage, debug = false, forcedWord = null }) {
     }));
   }
 
-  async function start() {
+  async function resolveSource() {
     let list = curList();
     if (cfg.source === 'list' && !list) { if (lists.length) list = lists[0]; else cfg.source = 'random'; } // liste supprimée
     const wordLang = list ? list.lang : cfg.wordLang;
     const d = await loadWords(wordLang);
     const pool = list ? list.words : cfg.source === 'field' ? d.fields.find((f) => f.id === cfg.field).words : d.random;
+    return { list, wordLang, pool };
+  }
+
+  async function start() {
+    const { list, wordLang, pool } = await resolveSource();
+    if (new Set(pool).size < cfg.rounds && !forcedWord) return; // « Jouer » est déjà désactivé ; garde-fou
     meta = { wordLang, source: list ? { type: 'list', id: list.id, name: list.name } : { type: cfg.source, id: cfg.source === 'field' ? cfg.field : null } };
     dups = []; dupSeq = 0;
-    const words = forcedWord ? Array(ROUNDS).fill(forcedWord) : drawWords(pool, ROUNDS);
+    const words = forcedWord ? Array(cfg.rounds).fill(forcedWord) : drawWords(pool, cfg.rounds);
     show('game');
-    ctrl.dispatch({ type: 'START', players: cfg.players.map((_, i) => name(i)), words });
+    ctrl.dispatch({ type: 'START', players: cfg.players.map((_, i) => name(i)), words, turnMs: cfg.turnSec * 1000 });
   }
 
   // ---------- reprise ----------
@@ -237,6 +250,8 @@ export function initApp({ stage, debug = false, forcedWord = null }) {
     setLang(b.dataset.lang); renderHome(); hist.render();
     const s = ctrl.getState(); if (s) s.phase === 'over' ? renderEnd(s) : renderGame(s, s);
   }));
+  $('turnS').addEventListener('input', () => { cfg.turnSec = turnSecOr(+$('turnS').value); renderHome(); });
+  document.querySelectorAll('[data-rounds]').forEach((b) => b.addEventListener('click', () => { cfg.rounds = +b.dataset.rounds; renderHome(); }));
   document.querySelectorAll('[data-src]').forEach((b) => b.addEventListener('click', () => { cfg.source = b.dataset.src; renderHome(); }));
   document.querySelectorAll('[data-wl]').forEach((b) => b.addEventListener('click', () => { cfg.wordLang = b.dataset.wl; renderHome(); }));
   $('addp').addEventListener('click', () => { if (cfg.players.length < 8) { cfg.players.push(''); renderHome(); } });

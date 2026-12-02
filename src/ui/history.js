@@ -12,7 +12,7 @@ export function initHistory({ getHistory, clearHistory, sourceLabel, onBack }) {
       const li = el('li', null, 'game');
       const d = new Date(g.date);
       li.append(el('b', isNaN(d) ? '?' : d.toLocaleString(getLang()), 'when'),
-        el('span', `${g.wordLang.toUpperCase()} · ${await sourceLabel(g.source, g.wordLang)}`, 'meta'));
+        el('span', `${g.wordLang.toUpperCase()} · ${await sourceLabel(g.source, g.wordLang)}${g.rounds && g.turnSec ? ` · ${t('nRounds', { n: g.rounds })} · ${t('nSec', { n: g.turnSec })}` : ''}`, 'meta'));
       const ps = el('span', null, 'ps');
       g.players.forEach((p) => ps.append(el('span', `${g.winners.includes(p.name) ? '🏆 ' : ''}${p.name} ${p.score}`, g.winners.includes(p.name) ? 'w' : '')));
       li.append(ps);

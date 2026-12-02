@@ -4,7 +4,7 @@ export const TURN_MS = 30000;
 export const SHOWN_MS = 2500;
 
 // Les phases où le chrono est gelé gardent `remainingMs` ; `deadline` vaut null tant qu'il est gelé.
-export function createGame({ players, words, now }) {
+export function createGame({ players, words, now, turnMs = TURN_MS }) {
   if (!Array.isArray(players) || players.length < 1 || players.length > 8) throw new Error('1 to 8 players');
   if (!Array.isArray(words) || words.length < 1) throw new Error('words required');
   return {
@@ -12,7 +12,7 @@ export function createGame({ players, words, now }) {
     players: players.map((name) => ({ name, score: 0 })),
     current: 0, starter: 0, word: words[0], words: [...words],
     cited: [], pending: null, result: null, flash: null,
-    deadline: now + TURN_MS, remainingMs: TURN_MS, until: null, turnMs: TURN_MS,
+    deadline: now + turnMs, remainingMs: turnMs, until: null, turnMs,
     endReason: null, seq: 0, flashSeq: 0,
   };
 }
@@ -55,7 +55,7 @@ export function step(s, a) {
         return { ...s, phase: 'roundOver', deadline: null, remainingMs: 0, endReason: 'time' };
       if (s.phase === 'shown' && a.now >= s.until)
         return { ...s, phase: 'turn', current: (s.current + 1) % s.players.length, result: null, until: null,
-          deadline: a.now + TURN_MS, remainingMs: TURN_MS };
+          deadline: a.now + (s.turnMs ?? TURN_MS), remainingMs: s.turnMs ?? TURN_MS };
       return s;
     case 'PAUSE':
       if (s.phase !== 'turn' || s.deadline === null) return s;
@@ -69,7 +69,7 @@ export function step(s, a) {
       const starter = (s.starter + 1) % s.players.length;
       return { ...s, phase: 'turn', round: s.round + 1, starter, current: starter, word: s.words[s.round],
         cited: [], pending: null, result: null, flash: null, endReason: null,
-        deadline: a.now + TURN_MS, remainingMs: TURN_MS };
+        deadline: a.now + (s.turnMs ?? TURN_MS), remainingMs: s.turnMs ?? TURN_MS };
     }
     default:
       return s;

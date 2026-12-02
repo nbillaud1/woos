@@ -53,6 +53,10 @@ export const validSettings = (v) => v && typeof v === 'object' && isArr(v.player
 export const validLists = (v) => isArr(v) && v.every((l) => l && typeof l.id === 'string' && typeof l.name === 'string' && isArr(l.words));
 export const validCurrent = (v) => v && typeof v === 'object' && v.state && isArr(v.state.players) && isArr(v.state.words) && isArr(v.rounds);
 
+// Réglages de partie : valeur invalide ou absente → défaut (30 s, 20 tours).
+export const turnSecOr = (v) => (Number.isInteger(v) && v >= 10 && v <= 90 && v % 5 === 0 ? v : 30);
+export const roundsOr = (v) => ([10, 20, 30].includes(v) ? v : 20);
+
 // Historique : les 50 dernières parties, la plus récente en tête.
 export const addHistory = (list, entry) => [entry, ...list].slice(0, HISTORY_MAX);
 
