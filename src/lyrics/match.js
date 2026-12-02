@@ -57,3 +57,10 @@ export function pickSuggestion(results, word, citedTitles = []) {
   }
   return null;
 }
+
+// Garde les résultats LRCLIB dont l'artiste correspond à celui d'iTunes ou à son premier nom (avant « & », « , », « feat. »).
+export function filterByArtist(results, artist) {
+  const first = normalizeTitle(String(artist).split(/\s*(?:&|,|\bfeat\.?|\bft\.?)\s*/i)[0]);
+  if (!first) return [];
+  return (Array.isArray(results) ? results : []).filter((r) => r && normalizeTitle(r.artistName ?? '').includes(first));
+}

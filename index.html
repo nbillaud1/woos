@@ -12,7 +12,7 @@
 
 <section class="screen on" id="home">
   <div class="tools"><div class="lang" role="group" data-ia="langLabel"><button class="on" data-lang="fr">FR</button><button data-lang="en">EN</button></div>
-  <div class="lang snd"><button id="snd" type="button" aria-pressed="false">🔊</button></div></div>
+  <div class="lang snd"><button id="snd" type="button" aria-pressed="false"></button></div></div>
   <div class="home">
     <div class="hero" id="hero">
       <div class="slot hslot" id="hslot" aria-hidden="true"></div>
@@ -78,13 +78,13 @@
 <section class="screen" id="game">
   <div class="game">
     <div class="main">
-      <div class="hud"><span class="pill" id="round"></span><span class="row" style="gap:.5em"><button class="btn ghost small" id="sndG" type="button" aria-pressed="false">🔊</button><button class="btn ghost small" id="quit" type="button" data-i="quit"></button></span></div>
+      <div class="hud"><span class="pill" id="round"></span><span class="row" style="gap:.5em"><button class="btn ghost small" id="sndG" type="button" aria-pressed="false"></button><button class="btn ghost small" id="quit" type="button" data-i="quit"></button></span></div>
       <div class="slot" id="slot" role="img"></div>
       <div class="card turn" id="turnCard">
         <div class="who"><span class="avatar" id="avatar"></span><span id="who"></span></div>
         <div class="timer"><div class="bar" id="bar" role="progressbar" aria-valuemin="0" aria-valuemax="30"><i id="fill"></i></div><div class="sec" id="sec"></div></div>
         <form class="answer" id="form" autocomplete="off">
-          <input type="text" id="song" data-ip="song" data-ia="songLabel" maxlength="120">
+          <div class="combo"><input type="text" id="song" data-ip="song" data-ia="songLabel" maxlength="120"><ul id="sugList" class="sugs" data-ia="sugLabel" hidden></ul></div>
           <button class="btn blue" id="submit" type="submit" data-i="submit"></button>
           <span class="spin" id="spin" hidden></span>
         </form>

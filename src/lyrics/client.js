@@ -1,6 +1,6 @@
 // Interroge LRCLIB par titre (param='q' : recherche libre, pour les suggestions). Toute défaillance (réseau, délai, HTTP, JSON) → [] (= « unknown »).
 // Rien n'est mis en cache ni stocké : la réponse ne vit que le temps du calcul.
-export async function searchLyrics(title, { fetch: f = globalThis.fetch, timeoutMs = 5000, signal, param = 'track_name' } = {}) {
+export async function searchLyrics(title, { fetch: f = globalThis.fetch, timeoutMs = 5000, signal, param = 'track_name', artist = '' } = {}) {
   const ctl = new AbortController();
   const onAbort = () => ctl.abort();
   signal?.addEventListener('abort', onAbort);
@@ -10,7 +10,7 @@ export async function searchLyrics(title, { fetch: f = globalThis.fetch, timeout
   });
   const run = async () => {
     if (signal?.aborted) throw new Error('aborted');
-    const res = await f(`https://lrclib.net/api/search?${param}=${encodeURIComponent(title)}`, {
+    const res = await f(`https://lrclib.net/api/search?${param}=${encodeURIComponent(title)}${artist ? `&artist_name=${encodeURIComponent(artist)}` : ''}`, {
       signal: ctl.signal,
       cache: 'no-store',
     });

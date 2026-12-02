@@ -11,6 +11,7 @@ import { createStore, soundOr, turnSecOr, roundsOr, validSettings, validLists, v
 import { $, el, avatar } from './dom.js';
 import { initEditor } from './editor.js';
 import { initHistory } from './history.js';
+import { initCombo } from './combo.js';
 
 const loaders = { fr: () => import('../data/fr.json'), en: () => import('../data/en.json'), es: () => import('../data/es.json') };
 const dataCache = {};
@@ -50,6 +51,7 @@ export function initApp({ stage, debug = false, forcedWord = null }) {
   let lastGlow = 0, glowTimer = 0;
   let dups = [], dupRound = 0, dupSeq = 0; // doublons refusés du tour (affichage barré seulement, non sauvegardés)
 
+  const combo = initCombo($('song'), $('sugList'));
   const suggester = createSuggester(searchLyrics);
   let sugKey = ''; // manche déjà interrogée (une seule recherche par fin de manche)
   const ctrl = createController({ search: searchLyrics, debug, onState: (s, p) => { renderGame(s, p); persist(s, p); } });
@@ -180,12 +182,13 @@ export function initApp({ stage, debug = false, forcedWord = null }) {
       const li = el('li', null, i === s.current ? 'cur' : ''); li.append(avatar(pl.name, i), document.createTextNode(pl.name), el('b', String(pl.score))); return li;
     }));
     const dupLis = dups.map((d) => { const li = el('li', '♪ ' + d, 'no'); li.append(el('em', cur.name)); return li; });
-    $('titles').replaceChildren(...(s.cited.length || dupLis.length ? [...s.cited.map((c) => { const li = el('li', '♪ ' + c.title); li.append(el('em', stateName(s, c.player))); return li; }), ...dupLis] : [el('li', t('noCited'))]));
+    $('titles').replaceChildren(...(s.cited.length || dupLis.length ? [...s.cited.map((c) => { const li = el('li', '♪ ' + c.title + (c.artist ? ' — ' + c.artist : '')); li.append(el('em', stateName(s, c.player))); return li; }), ...dupLis] : [el('li', t('noCited'))]));
 
     const over = s.phase === 'roundOver';
     $('turnCard').hidden = over;
     $('overCard').hidden = !over;
     const inTurn = s.phase === 'turn';
+    if (!inTurn) combo.cancel();
     $('song').disabled = !inTurn; $('submit').disabled = !inTurn;
     $('spin').hidden = s.phase !== 'checking';
     $('judge').hidden = s.phase !== 'judge';
@@ -206,7 +209,7 @@ export function initApp({ stage, debug = false, forcedWord = null }) {
       $('song').value = '';
     } else if (p?.phase === 'shown') $('glow').className = '';
     if (!over) { suggester.cancel(); sugKey = ''; }
-    if (inTurn && p?.phase !== 'turn') { if (s.flash) $('song').select(); $('song').focus(); }
+    if (inTurn && p?.phase !== 'turn') { combo.reset(); if (s.flash) $('song').select(); $('song').focus(); }
 
     if (over) {
       if (p?.phase !== 'roundOver') audio.play('over');
@@ -285,7 +288,7 @@ export function initApp({ stage, debug = false, forcedWord = null }) {
   $('again').addEventListener('click', start);
   $('menu').addEventListener('click', () => { ctrl.stop(); show('home'); renderHome(); });
   $('quit').addEventListener('click', () => { ctrl.stop(); store.remove('current'); $('glow').className = ''; show('home'); renderHome(); });
-  $('form').addEventListener('submit', (e) => { e.preventDefault(); ctrl.dispatch({ type: 'SUBMIT', title: $('song').value }); });
+  $('form').addEventListener('submit', (e) => { e.preventDefault(); combo.cancel(); ctrl.dispatch({ type: 'SUBMIT', title: $('song').value, artist: combo.chosen()?.artist ?? '' }); });
   $('accept').addEventListener('click', () => ctrl.dispatch({ type: 'JUDGE', ok: true }));
   $('refuse').addEventListener('click', () => ctrl.dispatch({ type: 'JUDGE', ok: false }));
   $('next').addEventListener('click', () => ctrl.dispatch({ type: 'NEXT' }));
@@ -295,7 +298,9 @@ export function initApp({ stage, debug = false, forcedWord = null }) {
   document.addEventListener('visibilitychange', () => { audio.hidden(document.hidden); ctrl.dispatch({ type: document.hidden ? 'PAUSE' : 'RESUME' }); });
 
   // ---------- son ----------
-  const syncSnd = () => { const m = audio.isMuted(); for (const b of [$('snd'), $('sndG')]) { b.textContent = m ? '🔇' : '🔊'; b.setAttribute('aria-pressed', String(m)); b.setAttribute('aria-label', t(m ? 'soundOn' : 'soundOff')); } };
+  // Icône pop : haut-parleur jaune cerné d'encre ; ondes si le son est actif, croix rouge s'il est coupé (SVG statique, aucune donnée externe).
+  const speaker = (on) => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="body" d="M3.5 9.5h4l5-4v13l-5-4h-4z"/>${on ? '<path d="M16 9.5a3.5 3.5 0 0 1 0 5M18.5 6.5a7 7 0 0 1 0 11"/>' : '<path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/>'}</svg>`;
+  const syncSnd = () => { const m = audio.isMuted(); for (const b of [$('snd'), $('sndG')]) { b.innerHTML = speaker(!m); b.setAttribute('aria-pressed', String(m)); b.setAttribute('aria-label', t(m ? 'soundOn' : 'soundOff')); } };
   for (const id of ['snd', 'sndG']) $(id).addEventListener('click', () => { audio.mute(!audio.isMuted()); syncSnd(); saveCfg(); }); // aussi pendant la partie
   // le premier geste débloque l'audio ; petit « pop » sur les boutons et pastilles (pas sur la saisie de texte)
   document.addEventListener('pointerdown', () => audio.unlock(), { capture: true });

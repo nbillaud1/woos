@@ -20,7 +20,7 @@ export function createGame({ players, words, now, turnMs = TURN_MS }) {
 const award = (s, how, now) => ({
   ...s,
   players: s.players.map((p, i) => (i === s.current ? { ...p, score: p.score + 1 } : p)),
-  cited: [...s.cited, { title: s.pending.title, norm: s.pending.norm, player: s.current, round: s.round, how }],
+  cited: [...s.cited, { title: s.pending.title, norm: s.pending.norm, artist: s.pending.artist, player: s.current, round: s.round, how }],
   phase: 'shown', pending: null, flash: null, deadline: null, until: now + SHOWN_MS,
 });
 
@@ -36,7 +36,7 @@ export function step(s, a) {
       if (s.cited.some((c) => c.round === s.round && c.norm === norm)) return { ...s, flash: 'dup', flashSeq: s.flashSeq + 1 };
       const seq = s.seq + 1;
       return { ...s, phase: 'checking', seq, flash: null, result: null,
-        remainingMs: Math.max(0, s.deadline - a.now), deadline: null, pending: { id: seq, title, norm } };
+        remainingMs: Math.max(0, s.deadline - a.now), deadline: null, pending: { id: seq, title, norm, artist: String(a.artist ?? '').trim() } };
     }
     case 'RESULT': {
       if (s.phase !== 'checking' || a.id !== s.pending.id) return s;

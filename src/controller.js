@@ -1,5 +1,5 @@
 import { step } from './core/game.js';
-import { verdict } from './lyrics/match.js';
+import { verdict, filterByArtist } from './lyrics/match.js';
 
 // Relie step() au monde : horloge, vérification LRCLIB (annulable), historique des tours.
 // search(title, {signal}) → tableau LRCLIB ; onState(next, prev) est appelé à chaque changement d'état.
@@ -24,10 +24,16 @@ export function createController({ search, onState = () => {}, now = Date.now, c
   async function check(pending, word) {
     ctl = new AbortController();
     const t0 = clock();
-    const results = await search(pending.title, { signal: ctl.signal });
+    const { signal } = ctl;
+    let v = null;
+    if (pending.artist) { // version choisie : vérifiée seule ; rien d'exploitable → recherche par titre seul
+      v = verdict(filterByArtist(await search(pending.title, { signal, artist: pending.artist }), pending.artist), word);
+      if (v.status === 'unknown') v = null;
+    }
+    v ??= verdict(await search(pending.title, { signal }), word);
     if (debug) log(`[woos] verification ${Math.round(clock() - t0)} ms`);
     // RESULT périmé (id différent ou phase quittée) est ignoré par step().
-    if (state?.phase === 'checking') dispatch({ type: 'RESULT', id: pending.id, ...verdict(results, word) });
+    if (state?.phase === 'checking') dispatch({ type: 'RESULT', id: pending.id, ...v });
   }
 
   // Reprise après rechargement : état et historique des tours déjà joués, sans vérification en cours.
