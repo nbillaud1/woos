@@ -1,6 +1,7 @@
 import { createController } from '../controller.js';
 import { searchLyrics } from '../lyrics/client.js';
 import { createSuggester } from '../lyrics/suggest.js';
+import { searchDeezer, searchItunes } from '../lyrics/deezer.js';
 import { splitLine } from '../lyrics/match.js';
 import { winners, podium } from '../core/game.js';
 import { drawWords } from '../core/words.js';
@@ -52,7 +53,7 @@ export function initApp({ stage, debug = false, forcedWord = null }) {
   let dups = [], dupRound = 0, dupSeq = 0; // doublons refusés du tour (affichage barré seulement, non sauvegardés)
 
   const combo = initCombo($('song'), $('sugList'));
-  const suggester = createSuggester(searchLyrics);
+  const suggester = createSuggester(searchLyrics, { sources: [searchDeezer, searchItunes] });
   let sugKey = ''; // manche déjà interrogée (une seule recherche par fin de manche)
   const ctrl = createController({ search: searchLyrics, debug, onState: (s, p) => { renderGame(s, p); persist(s, p); } });
 
