@@ -54,8 +54,8 @@ function canvasLetter(ch) {
 }
 
 // Construit le mot : tuiles RoundedBox rebondissantes + lettres extrudées (repli CanvasTexture par caractère manquant).
-export function buildWord(text, font) {
-  const chars = [...text.toLocaleUpperCase()];
+export function buildWord(text, font, keepCase = false) {
+  const chars = [...(keepCase ? text : text.toLocaleUpperCase())];
   const box = wordBox(chars.join(''));
   const group = new THREE.Group();
   const geos = [new RoundedBoxGeometry(TILE, TILE, 0.8, 4, 0.35)];

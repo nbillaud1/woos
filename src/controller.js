@@ -30,7 +30,10 @@ export function createController({ search, onState = () => {}, now = Date.now, c
     if (state?.phase === 'checking') dispatch({ type: 'RESULT', id: pending.id, ...verdict(results, word) });
   }
 
+  // Reprise après rechargement : état et historique des tours déjà joués, sans vérification en cours.
+  function restore(s, r) { state = s; rounds = r; ctl = null; onState(state, null); }
+
   function stop() { ctl?.abort(); state = null; }
 
-  return { dispatch, stop, getState: () => state, getRounds: () => rounds };
+  return { dispatch, stop, restore, getState: () => state, getRounds: () => rounds };
 }

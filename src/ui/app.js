@@ -3,31 +3,70 @@ import { searchLyrics } from '../lyrics/client.js';
 import { splitLine } from '../lyrics/match.js';
 import { winners } from '../core/game.js';
 import { drawWords } from '../core/words.js';
+import { SHOWN_MS } from '../core/game.js';
 import { t, setLang, getLang, applyI18n } from '../i18n/index.js';
+import { createStore, validSettings, validLists, validCurrent, addHistory, snapshotGame } from '../store/storage.js';
+import { $, el, avatar } from './dom.js';
+import { initEditor } from './editor.js';
+import { initHistory } from './history.js';
 
-const $ = (id) => document.getElementById(id);
-const COLORS = ['#FF5A5F', '#2D7FF9', '#f0a500', '#2bb673', '#9b5de5', '#ff7eb6', '#00a6d6', '#8d6e63'];
 const ROUNDS = 20;
 const loaders = { fr: () => import('../data/fr.json'), en: () => import('../data/en.json'), es: () => import('../data/es.json') };
 const dataCache = {};
 const loadWords = async (l) => (dataCache[l] ??= (await loaders[l]()).default);
 
-// Tout texte venant d'un tiers (titres, paroles) passe par textContent / createElement : jamais innerHTML.
-const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
-const avatar = (name, i) => { const a = el('span', [...(name || '?')][0].toUpperCase(), 'avatar'); a.style.background = COLORS[i % 8]; return a; };
-
 export function initApp({ stage, debug = false, forcedWord = null }) {
-  const cfg = { wordLang: 'fr', source: 'random', field: 'love', players: ['', '', ''] };
+  const warn = (kind) => { $('warn').textContent = t(kind === 'quota' ? 'warnQuota' : 'warnUnavailable'); $('warn').hidden = false; };
+  const store = createStore(undefined, warn);
+  store.migrate();
+  if (!store.available()) warn('unavailable');
+
+  // source : 'random' | 'field' | 'list' ; field = id du champ ; listId = id de la liste perso (réglage `source:{type,id}`)
+  const cfg = { wordLang: 'fr', source: 'random', field: 'love', listId: null, players: ['', '', ''] };
+  const saved = store.load('settings', null, validSettings);
+  if (saved) {
+    if (['fr', 'en', 'es'].includes(saved.wordLang)) cfg.wordLang = saved.wordLang;
+    if (['random', 'field', 'list'].includes(saved.source?.type)) {
+      cfg.source = saved.source.type;
+      if (cfg.source === 'field' && saved.source.id) cfg.field = saved.source.id;
+      if (cfg.source === 'list') cfg.listId = saved.source.id ?? null;
+    }
+    const pl = saved.players.slice(0, 8).map((n) => n.slice(0, 14));
+    if (pl.length) cfg.players = pl;
+    setLang(saved.uiLang === 'en' ? 'en' : 'fr');
+  }
+  let lists = store.load('lists', [], validLists);
+  let history = store.load('history', [], Array.isArray);
+  const saveLists = (l) => { lists = l; store.save('lists', lists); renderHome(); };
+  const saveCfg = () => store.save('settings', { uiLang: getLang(), wordLang: cfg.wordLang,
+    source: { type: cfg.source, id: cfg.source === 'field' ? cfg.field : cfg.source === 'list' ? cfg.listId : null }, players: cfg.players });
+  const curList = () => (cfg.source === 'list' ? lists.find((l) => l.id === cfg.listId) : null);
+  let meta = null; // réglages de la partie en cours (pour l'historique, y compris après reprise)
   let lastGlow = 0, glowTimer = 0;
 
-  const ctrl = createController({ search: searchLyrics, debug, onState: (s, p) => renderGame(s, p) });
+  const ctrl = createController({ search: searchLyrics, debug, onState: (s, p) => { renderGame(s, p); persist(s, p); } });
+
+  // Après chaque étape : partie en cours sauvegardée (sans paroles) ; à la fin : historique, puis effacement.
+  function persist(s, p) {
+    if (s.phase !== 'over') { store.save('current', { ...snapshotGame(s, ctrl.getRounds(), Date.now()), meta }); return; }
+    if (p?.phase !== 'over' && meta) {
+      history = addHistory(history, { date: new Date().toISOString(), wordLang: meta.wordLang, source: meta.source,
+        players: s.players.map(({ name, score }) => ({ name, score })), winners: winners(s) });
+      store.save('history', history);
+    }
+    store.remove('current');
+  }
   const name = (i) => cfg.players[i].trim() || t('playerN', { n: i + 1 });
   const stateName = (s, i) => s.players[i].name;
 
   function show(id) {
     document.querySelectorAll('.screen').forEach((e) => e.classList.toggle('on', e.id === id));
-    if (id !== 'game') stage.setWord('');
+    $('hero').classList.toggle('three', stage.hasFont());
+    if (id === 'home') { stage.setSlot($('hslot')); stage.setWord('wOOs', true); }
+    else if (id === 'game') stage.setSlot($('slot'));
+    else stage.setWord('');
   }
+  document.addEventListener('woos:font', () => { if ($('home').classList.contains('on')) show('home'); });
 
   // ---------- accueil ----------
   async function renderHome() {
@@ -38,7 +77,7 @@ export function initApp({ stage, debug = false, forcedWord = null }) {
       const row = el('div', null, 'row');
       const inp = el('input'); inp.type = 'text'; inp.maxLength = 14; inp.value = cfg.players[i]; inp.placeholder = t('playerN', { n: i + 1 });
       inp.setAttribute('aria-label', t('playerN', { n: i + 1 }));
-      inp.addEventListener('input', () => (cfg.players[i] = inp.value));
+      inp.addEventListener('input', () => { cfg.players[i] = inp.value; saveCfg(); });
       row.append(avatar(name(i), i), inp);
       if (cfg.players.length > 1) {
         const x = el('button', '×', 'x'); x.type = 'button'; x.setAttribute('aria-label', t('removePlayer', { name: name(i) }));
@@ -51,6 +90,13 @@ export function initApp({ stage, debug = false, forcedWord = null }) {
     document.querySelectorAll('[data-src]').forEach((b) => b.classList.toggle('sel', b.dataset.src === cfg.source));
     document.querySelectorAll('[data-wl]').forEach((b) => b.classList.toggle('sel', b.dataset.wl === cfg.wordLang));
     $('fieldBox').hidden = cfg.source !== 'field';
+    $('listBox').hidden = cfg.source !== 'list';
+    $('wlBox').hidden = cfg.source === 'list'; // une liste perso a sa propre langue
+    $('lists').replaceChildren(...(lists.length ? lists.map((l) => {
+      const b = el('button', `${l.name} (${l.lang.toUpperCase()})`, 'chip' + (l.id === cfg.listId ? ' sel' : '')); b.type = 'button';
+      b.addEventListener('click', () => { cfg.listId = l.id; renderHome(); }); return b;
+    }) : [el('span', t('listEmpty'))]));
+    saveCfg();
     const d = await loadWords(cfg.wordLang);
     $('fields').replaceChildren(...d.fields.map((f) => {
       const b = el('button', f.label[getLang()], 'chip' + (f.id === cfg.field ? ' sel' : '')); b.type = 'button';
@@ -60,11 +106,26 @@ export function initApp({ stage, debug = false, forcedWord = null }) {
   }
 
   async function start() {
-    const d = await loadWords(cfg.wordLang);
-    const pool = cfg.source === 'field' ? d.fields.find((f) => f.id === cfg.field).words : d.random;
+    let list = curList();
+    if (cfg.source === 'list' && !list) { if (lists.length) list = lists[0]; else cfg.source = 'random'; } // liste supprimée
+    const wordLang = list ? list.lang : cfg.wordLang;
+    const d = await loadWords(wordLang);
+    const pool = list ? list.words : cfg.source === 'field' ? d.fields.find((f) => f.id === cfg.field).words : d.random;
+    meta = { wordLang, source: list ? { type: 'list', id: list.id, name: list.name } : { type: cfg.source, id: cfg.source === 'field' ? cfg.field : null } };
     const words = forcedWord ? Array(ROUNDS).fill(forcedWord) : drawWords(pool, ROUNDS);
     show('game');
     ctrl.dispatch({ type: 'START', players: cfg.players.map((_, i) => name(i)), words });
+  }
+
+  // ---------- reprise ----------
+  const current = store.load('current', null, validCurrent);
+  function resume() {
+    const { state, rounds } = current;
+    meta = current.meta ?? { wordLang: cfg.wordLang, source: { type: 'random', id: null } };
+    show('game');
+    ctrl.restore(state.phase === 'shown' ? { ...state, until: Date.now() + SHOWN_MS } : state, rounds);
+    ctrl.dispatch({ type: 'RESUME' }); // le chrono était figé à la sauvegarde
+    $('resume').hidden = true;
   }
 
   // ---------- jeu ----------
@@ -111,8 +172,8 @@ export function initApp({ stage, debug = false, forcedWord = null }) {
       $('rTitle').textContent = r?.status === 'valid' ? `♪ ${r.track || c.title}${r.artist ? ' — ' + r.artist : ''}` : `♪ ${c.title}`;
       const line = $('rLine'); line.replaceChildren();
       if (r?.status === 'valid') {
-        const x = splitLine(r.line, s.word);
-        line.append(x.before, el('mark', x.match), x.after);
+        const x = r.line ? splitLine(r.line, s.word) : null;
+        if (r.line) line.append(x.before, el('mark', x.match), x.after); // la ligne n'est pas sauvegardée : absente après une reprise
       } else line.textContent = t('judged');
       $('song').value = '';
     } else if (p?.phase === 'shown') $('glow').className = '';
@@ -152,15 +213,15 @@ export function initApp({ stage, debug = false, forcedWord = null }) {
       const li = el('li', null, rank === 1 ? 'cur' : ''); li.append(el('span', `${rank}.`), avatar(pl.name, pl.i), document.createTextNode(pl.name), el('b', String(pl.score))); return li;
     }));
     $('hist').replaceChildren(...ctrl.getRounds().map((r) => {
-      const d = el('div'); d.append(el('b', String(r.round)), el('span', r.word),
-        el('span', r.cited.length ? r.cited.map((c) => `${s.players[c.player].name} · ${c.title}`).join(' ; ') : t('noTitles')));
+      const d = el('div'); d.append(el('b', String(r.round)), el('span', r.word, 'pill2'),
+        el('span', r.cited.length ? r.cited.map((c) => `${s.players[c.player].name} · ${c.title}`).join(' ; ') : t('noTitles'), r.cited.length ? 'tt' : 'tt none'));
       return d;
     }));
   }
 
   // ---------- événements ----------
   document.querySelectorAll('[data-lang]').forEach((b) => b.addEventListener('click', () => {
-    setLang(b.dataset.lang); renderHome();
+    setLang(b.dataset.lang); renderHome(); hist.render();
     const s = ctrl.getState(); if (s) s.phase === 'over' ? renderEnd(s) : renderGame(s, s);
   }));
   document.querySelectorAll('[data-src]').forEach((b) => b.addEventListener('click', () => { cfg.source = b.dataset.src; renderHome(); }));
@@ -169,7 +230,7 @@ export function initApp({ stage, debug = false, forcedWord = null }) {
   $('play').addEventListener('click', start);
   $('again').addEventListener('click', start);
   $('menu').addEventListener('click', () => { ctrl.stop(); show('home'); renderHome(); });
-  $('quit').addEventListener('click', () => { ctrl.stop(); $('glow').className = ''; show('home'); renderHome(); });
+  $('quit').addEventListener('click', () => { ctrl.stop(); store.remove('current'); $('glow').className = ''; show('home'); renderHome(); });
   $('form').addEventListener('submit', (e) => { e.preventDefault(); ctrl.dispatch({ type: 'SUBMIT', title: $('song').value }); });
   $('accept').addEventListener('click', () => ctrl.dispatch({ type: 'JUDGE', ok: true }));
   $('refuse').addEventListener('click', () => ctrl.dispatch({ type: 'JUDGE', ok: false }));
@@ -179,7 +240,22 @@ export function initApp({ stage, debug = false, forcedWord = null }) {
   setInterval(() => { ctrl.dispatch({ type: 'TICK' }); updateTimer(); }, 100);
   document.addEventListener('visibilitychange', () => ctrl.dispatch({ type: document.hidden ? 'PAUSE' : 'RESUME' }));
 
+  // ---------- listes et historique ----------
+  const sourceLabel = async (src, wl) => {
+    if (src.type === 'list') return src.name;
+    if (src.type === 'field') return (await loadWords(wl)).fields.find((f) => f.id === src.id)?.label[getLang()] ?? src.id;
+    return t('srcRandom');
+  };
+  const hist = initHistory({ getHistory: () => history, clearHistory: () => { history = []; store.save('history', history); }, sourceLabel, onBack: () => { show('home'); } });
+  const editor = initEditor({ getLists: () => lists, saveLists, getWordLang: () => cfg.wordLang, onBack: () => { show('home'); renderHome(); } });
+  $('toEditor').addEventListener('click', () => { show('editor'); editor.open(); });
+  $('toHistory').addEventListener('click', () => { show('history'); hist.open(); });
+  $('resYes').addEventListener('click', resume);
+  $('resNo').addEventListener('click', () => { store.remove('current'); $('resume').hidden = true; });
+
   renderHome();
+  show('home');
+  $('resume').hidden = !current;
   if (forcedWord) start();
   return ctrl;
 }

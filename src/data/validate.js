@@ -28,3 +28,10 @@ export function validateWords(d) {
   }
   return errors;
 }
+
+// Liste perso de l'éditeur : mêmes règles que les listes intégrées ; `min` = nombre de tours (drawWords en exige autant).
+export function validateList(words, min = 20) {
+  const errors = [];
+  checkList('list', words, min, errors);
+  return errors;
+}

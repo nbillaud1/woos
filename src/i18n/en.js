@@ -12,5 +12,13 @@ export default {
   nextRound: 'Next round', seeResults: 'See results',
   wins: '{names} wins!', winsMany: '{names} win!', ranking: 'Ranking', history: 'Titles used per round', noTitles: 'no title',
   again: 'Play again', menu: 'Home', pts: '{n} pt(s)', langLabel: 'Langue / Language', quit: 'Quit', rank: 'Rank {n}',
+  back: 'Back', myLists: 'My lists', newList: 'New list', listName: 'List name', listWords: 'Words (one per line or comma separated)',
+  save: 'Save', delete: 'Delete', deleteConfirm: 'Confirm deletion', saved: 'List saved ✓', noLists: 'No list yet',
+  nWords: '{n} word(s) · minimum {min}', errName: 'Give the list a name.', errBad: 'Rejected words (letters only, 2 to 12): {words}',
+  errMin: 'At least {n} different words are needed (there are {have}).',
+  srcList: 'Custom list', listLabel: 'List', listEmpty: 'No list: create one in “My lists”.',
+  historyTitle: 'History', noHistory: 'No finished game yet.', clearHistory: 'Clear history', clearConfirm: 'Confirm clearing',
+  resumeAsk: 'A game is in progress.', resume: 'Resume', newGame: 'New game',
+  warnQuota: 'Storage is full: the latest changes are not saved.', warnUnavailable: 'Storage unavailable (private mode?): the game works but nothing is saved.',
   by: 'by', wordLangNames: 'FR, EN, ES',
 };

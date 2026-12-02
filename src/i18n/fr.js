@@ -12,5 +12,13 @@ export default {
   nextRound: 'Tour suivant', seeResults: 'Voir le résultat',
   wins: '{names} gagne !', winsMany: '{names} gagnent !', ranking: 'Classement', history: 'Titres cités par tour', noTitles: 'aucun titre',
   again: 'Rejouer', menu: 'Accueil', pts: '{n} pt(s)', langLabel: 'Langue / Language', quit: 'Quitter', rank: 'Rang {n}',
+  back: 'Retour', myLists: 'Mes listes', newList: 'Nouvelle liste', listName: 'Nom de la liste', listWords: 'Mots (un par ligne ou séparés par des virgules)',
+  save: 'Enregistrer', delete: 'Supprimer', deleteConfirm: 'Confirmer la suppression', saved: 'Liste enregistrée ✓', noLists: 'Aucune liste pour l’instant',
+  nWords: '{n} mot(s) · minimum {min}', errName: 'Donne un nom à la liste.', errBad: 'Mots refusés (lettres seulement, 2 à 12) : {words}',
+  errMin: 'Il faut au moins {n} mots différents (il y en a {have}).',
+  srcList: 'Liste perso', listLabel: 'Liste', listEmpty: 'Aucune liste : crée-en une dans « Mes listes ».',
+  historyTitle: 'Historique', noHistory: 'Aucune partie terminée pour l’instant.', clearHistory: 'Effacer l’historique', clearConfirm: 'Confirmer l’effacement',
+  resumeAsk: 'Une partie est en cours.', resume: 'Reprendre', newGame: 'Nouvelle partie',
+  warnQuota: 'Stockage plein : les dernières modifications ne sont pas enregistrées.', warnUnavailable: 'Stockage indisponible (mode privé ?) : le jeu fonctionne mais rien n’est enregistré.',
   by: 'par', wordLangNames: 'FR, EN, ES',
 };

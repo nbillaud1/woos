@@ -8,13 +8,19 @@
 <body>
 <canvas id="bg" aria-hidden="true"></canvas>
 <div id="glow" aria-hidden="true"></div>
+<div id="warn" role="alert" hidden></div>
 
 <section class="screen on" id="home">
   <div class="lang" role="group" data-ia="langLabel"><button class="on" data-lang="fr">FR</button><button data-lang="en">EN</button></div>
   <div class="home">
-    <div class="hero">
+    <div class="hero" id="hero">
+      <div class="slot hslot" id="hslot" aria-hidden="true"></div>
       <h1 class="logo" aria-label="wOOs"><span>w</span><span>O</span><span>O</span><span>s</span></h1>
       <p class="tag" data-i="tag"></p>
+    </div>
+    <div class="card resume" id="resume" hidden>
+      <p data-i="resumeAsk"></p>
+      <div class="row"><button class="btn red" id="resYes" type="button" data-i="resume"></button><button class="btn ghost" id="resNo" type="button" data-i="newGame"></button></div>
     </div>
     <div class="grid2">
       <div class="card">
@@ -25,14 +31,40 @@
       <div class="card settings">
         <h2><span class="dot" style="background:var(--blue)"></span><span data-i="settings"></span></h2>
         <div><span class="lab" data-i="source"></span>
-          <div class="chips" id="src"><button class="chip" type="button" data-src="random" data-i="srcRandom"></button><button class="chip" type="button" data-src="field" data-i="srcField"></button></div></div>
+          <div class="chips" id="src"><button class="chip" type="button" data-src="random" data-i="srcRandom"></button><button class="chip" type="button" data-src="field" data-i="srcField"></button><button class="chip" type="button" data-src="list" data-i="srcList"></button></div></div>
         <div id="fieldBox" hidden><span class="lab" data-i="field"></span><div class="chips" id="fields"></div></div>
-        <div><span class="lab" data-i="wordLang"></span>
+        <div id="listBox" hidden><span class="lab" data-i="listLabel"></span><div class="chips" id="lists"></div></div>
+        <div id="wlBox"><span class="lab" data-i="wordLang"></span>
           <div class="chips" id="wlang"><button class="chip" type="button" data-wl="fr">FR</button><button class="chip" type="button" data-wl="en">EN</button><button class="chip" type="button" data-wl="es">ES</button></div></div>
         <div data-i="rules" data-vars='{"n":20}'></div>
       </div>
     </div>
-    <div class="cta"><button class="btn red xl" id="play" type="button" data-i="play"></button></div>
+    <div class="cta"><button class="btn red xl" id="play" type="button" data-i="play"></button>
+      <div class="row links"><button class="btn ghost small" id="toEditor" type="button" data-i="myLists"></button><button class="btn ghost small" id="toHistory" type="button" data-i="historyTitle"></button></div></div>
+  </div>
+</section>
+
+<section class="screen" id="editor">
+  <div class="edit">
+    <div class="top"><button class="btn ghost small" id="edBack" type="button" data-i="back"></button><h2 data-i="myLists"></h2></div>
+    <div class="card"><div class="chips" id="edLists"></div><p><button class="btn blue small" id="edNew" type="button" data-i="newList"></button></p></div>
+    <form class="card edform" id="edForm" autocomplete="off" hidden>
+      <label class="lab" for="edName" data-i="listName"></label><input type="text" id="edName" maxlength="30">
+      <span class="lab" data-i="wordLang"></span>
+      <div class="chips"><button class="chip" type="button" data-el="fr">FR</button><button class="chip" type="button" data-el="en">EN</button><button class="chip" type="button" data-el="es">ES</button></div>
+      <label class="lab" for="edWords" data-i="listWords"></label><textarea id="edWords" rows="9"></textarea>
+      <p id="edCount" class="hint"></p>
+      <ul class="err" id="edErr" role="status"></ul>
+      <div class="row"><button class="btn red" type="submit" data-i="save"></button><button class="btn ghost" id="edDel" type="button" data-i="delete"></button></div>
+    </form>
+  </div>
+</section>
+
+<section class="screen" id="history">
+  <div class="edit">
+    <div class="top"><button class="btn ghost small" id="hiBack" type="button" data-i="back"></button><h2 data-i="historyTitle"></h2></div>
+    <div class="card"><ul class="hlist" id="hiList"></ul></div>
+    <div class="row"><button class="btn ghost" id="hiClear" type="button" data-i="clearHistory"></button></div>
   </div>
 </section>
 
@@ -63,8 +95,8 @@
       </div>
     </div>
     <aside class="side">
-      <div class="card"><h2><span class="dot" style="background:var(--yellow)"></span><span data-i="scores"></span></h2><ul class="score" id="scores"></ul></div>
-      <div class="card"><h2><span class="dot" style="background:var(--blue)"></span><span data-i="cited"></span></h2><ul class="titles" id="titles"></ul></div>
+      <div class="card" id="scoresCard"><h2><span class="dot" style="background:var(--yellow)"></span><span data-i="scores"></span></h2><ul class="score" id="scores"></ul></div>
+      <div class="card" id="titlesCard"><h2><span class="dot" style="background:var(--blue)"></span><span data-i="cited"></span></h2><ul class="titles" id="titles"></ul></div>
     </aside>
   </div>
 </section>

@@ -1,6 +1,6 @@
 # wOOs
 
-Jeu de soirée sur un écran partagé : un mot est tiré, chaque joueur cite à son tour une chanson dont les paroles contiennent ce mot exact (vérifié via LRCLIB). État : jalon J0 (squelette), voir `docs/JOURNAL.md`.
+Jeu de soirée sur un écran partagé : un mot est tiré, chaque joueur cite à son tour une chanson dont les paroles contiennent ce mot exact (vérifié via LRCLIB). État : jalon J2 (persistance et finitions), voir `docs/JOURNAL.md`.
 
 ## Lancer
 
@@ -14,7 +14,7 @@ npm run preview
 
 ## Taille du build (J0, mesurée par Vite)
 
-JavaScript gzip : 133,04 ko (`index`) + 51,70 ko (`TTFLoader`, import dynamique, contient opentype.js) = 184,74 ko. CSS gzip : 14,23 ko.
+J0 : JS gzip 184,74 ko au total. J2 : `index` 142,34 ko + `TTFLoader` 51,70 ko + données de mots 6,1 ko = 200,15 ko ; CSS 15,10 ko (voir `docs/JOURNAL.md`).
 
 ## Notes
 
@@ -22,3 +22,5 @@ JavaScript gzip : 133,04 ko (`index`) + 51,70 ko (`TTFLoader`, import dynamique,
 - Polices Fredoka et Baloo 2 servies localement via `@fontsource`. Seul appel réseau prévu : `https://lrclib.net`.
 
 `npm run check:words` valide `src/data/{fr,en,es}.json` (format, doublons, lettres seulement, longueur 2–12, minimums). `?debug` affiche dans la console la durée de chaque vérification LRCLIB.
+
+`?fps` affiche un compteur de fps. Les listes perso, réglages, historique et partie en cours sont dans le localStorage (clés `woos.v1.*`), jamais de paroles.
