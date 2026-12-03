@@ -62,18 +62,17 @@
   </div>
 </section>
 
-<section class="screen" id="join">
-  <div class="edit">
-    <div class="top"><button class="btn red small" id="joinBack" type="button" data-i="back"></button><h2 data-i="joinTitle"></h2></div>
-    <form class="card edform" id="joinForm" autocomplete="off">
-      <label class="lab" for="joinCode" data-i="codeLabel"></label><input type="text" id="joinCode" class="codein" maxlength="4" autocapitalize="characters" spellcheck="false" inputmode="text">
-      <label class="lab" for="joinName" data-i="yourName"></label><input type="text" id="joinName" maxlength="20">
-      <button class="btn blue" id="joinGo" type="submit" data-i="enterRoom"></button>
-      <p class="hint" data-i="joinHint"></p>
-    </form>
-    <div class="card resume" id="joinErr" role="alert" hidden><b id="joinErrT"></b><br><span id="joinErrD"></span></div>
-  </div>
-</section>
+<dialog class="card joindlg" id="join" aria-labelledby="joinTitle">
+  <button class="x setx" id="joinBack" type="button" data-ia="closeJoin"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6 18 18M18 6 6 18" stroke="var(--ink)" stroke-width="3.5" stroke-linecap="round"/></svg></button>
+  <h2 id="joinTitle" data-i="joinTitle"></h2>
+  <form class="edform" id="joinForm" autocomplete="off">
+    <label class="lab" for="joinCode" data-i="codeLabel"></label><input type="text" id="joinCode" class="codein" maxlength="4" autocapitalize="characters" spellcheck="false" inputmode="text">
+    <label class="lab" for="joinName" data-i="yourName"></label><input type="text" id="joinName" maxlength="20">
+    <button class="btn blue" id="joinGo" type="submit" data-i="enterRoom"></button>
+    <p class="hint" data-i="joinHint"></p>
+  </form>
+  <div class="card resume" id="joinErr" role="alert" hidden><b id="joinErrT"></b><br><span id="joinErrD"></span></div>
+</dialog>
 
 <section class="screen" id="lobby">
   <div class="edit">

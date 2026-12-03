@@ -3,7 +3,7 @@ import { makeCode, cleanCode } from '../../worker/src/protocol.js';
 import { t, applyI18n } from '../i18n/index.js';
 import { $, el, avatar } from './dom.js';
 
-// Salons en ligne : écrans « rejoindre » et « salle d'attente », session WebSocket. L'état de la partie est géré par app.js (crochets `h`).
+// Salons en ligne : fenêtre « rejoindre », écran « salle d'attente », session WebSocket. L'état de la partie est géré par app.js (crochets `h`).
 export function initOnline(h) {
   let conn = null, role = null, code = '', members = [], me = 0, recap = '', short = false, joined = false, inLobby = false;
   const isHost = () => role === 'host';
@@ -80,7 +80,7 @@ export function initOnline(h) {
     $('joinErr').hidden = true;
     if (c.length < 4 || !n) { $('joinErrT').textContent = t(c.length < 4 ? 'errCode' : 'errNoName'); $('joinErrD').textContent = ''; $('joinErr').hidden = false; return; }
     $('joinGo').disabled = true;
-    open({ code: c, name: n, create: false }, () => { $('joinGo').disabled = false; h.show('lobby'); renderLobby(); });
+    open({ code: c, name: n, create: false }, () => { $('joinGo').disabled = false; $('join').close(); h.show('lobby'); renderLobby(); });
   }
   function leave() { conn?.close(); conn = null; role = null; joined = false; h.onEnd(); toHome(''); }
 
@@ -88,13 +88,14 @@ export function initOnline(h) {
     $('joinErr').hidden = true; $('joinGo').disabled = false;
     $('joinCode').value = cleanCode(c);
     if (!$('joinName').value) $('joinName').value = h.hostName().replace(/^Joueur \d+$|^Player \d+$/, '');
-    h.show('join'); applyI18n($('join'));
+    applyI18n($('join')); if (!$('join').open) $('join').showModal();
     (c ? $('joinName') : $('joinCode')).focus();
   }
 
   $('roomCreate').addEventListener('click', () => create());
   $('roomJoin').addEventListener('click', () => openJoin());
-  $('joinBack').addEventListener('click', () => { h.show('home'); h.renderHome(); });
+  $('joinBack').addEventListener('click', () => $('join').close());
+  $('join').addEventListener('close', () => { if (!joined) { conn?.close(); conn = null; } $('roomJoin').focus(); }); // fermeture (croix, Échap) : tentative en cours abandonnée
   $('joinCode').addEventListener('input', (e) => { const v = cleanCode(e.target.value); if (v !== e.target.value) e.target.value = v; });
   $('joinForm').addEventListener('submit', (e) => { e.preventDefault(); join(); });
   $('lobLeave').addEventListener('click', leave);
