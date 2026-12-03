@@ -13,6 +13,7 @@ export async function searchLyrics(title, { fetch: f = globalThis.fetch, timeout
     const res = await f(`https://lrclib.net/api/search?${param}=${encodeURIComponent(title)}${artist ? `&artist_name=${encodeURIComponent(artist)}` : ''}`, {
       signal: ctl.signal,
       cache: 'no-store',
+      headers: { 'Lrclib-Client': 'wOOs (https://github.com/nbillaud1/woos)' }, // identification demandée par LRCLIB (le navigateur interdit User-Agent)
     });
     if (res.status !== 200) throw new Error('http');
     const data = await res.json();

@@ -161,6 +161,7 @@ export function initApp({ stage, debug = false, forcedWord = null }) {
   // ---------- reprise ----------
   const current = store.load('current', null, validCurrent);
   function resume() {
+    if (!current) return; // bouton caché sans partie sauvegardée ; garde-fou
     const { state, rounds } = current;
     meta = current.meta ?? { wordLang: cfg.wordLang, source: { type: 'random', id: null } };
     show('game');
@@ -180,14 +181,14 @@ export function initApp({ stage, debug = false, forcedWord = null }) {
   }
 
   let lastPc = '';
-  // Changement de joueur : l'écran aux nouvelles couleurs se dévoile en cercle depuis le coin en haut à gauche
+  // Changement de joueur : l'écran aux nouvelles couleurs se dévoile en cercle depuis le coin en haut à droite
   // (View Transitions ; sans elle ou en reduced-motion, changement instantané). La nouvelle vue reste vivante (saisie, 3D).
   function reveal(paint) {
     if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return paint();
     const vt = document.startViewTransition(paint);
     vt.ready.then(() => {
-      const r = Math.hypot(innerWidth, innerHeight);
-      document.documentElement.animate({ clipPath: ['circle(0 at 0 0)', `circle(${r}px at 0 0)`] },
+      const w = innerWidth, r = Math.hypot(w, innerHeight);
+      document.documentElement.animate({ clipPath: [`circle(0 at ${w}px 0)`, `circle(${r}px at ${w}px 0)`] },
         { duration: 950, easing: 'ease-in-out', pseudoElement: '::view-transition-new(root)' });
     }).catch(() => {});
   }
@@ -195,7 +196,7 @@ export function initApp({ stage, debug = false, forcedWord = null }) {
     if (s.phase === 'over') { suggester.cancel(); sugKey = ''; renderEnd(s); if (p?.phase !== 'over') audio.play('fanfare'); return; }
     const pc = COLORS[s.current % 8], tc = $('game').style; // couleur du joueur sur tout l'écran de jeu : mot 3D, zone de réponse, fin de tour, scores, titres
     const paint = () => { tc.setProperty('--pc', pc); tc.setProperty('--pc-pale', pale(pc)); tc.setProperty('--pc-ink', inkOn(pc)); tc.setProperty('--pc-dark', dark(pc)); stage.setTint(pc); };
-    if (lastPc && pc !== lastPc) reveal(paint); else paint(); // changement de joueur : onde depuis le coin en haut à gauche
+    if (lastPc && pc !== lastPc) reveal(paint); else paint(); // changement de joueur : onde depuis le coin en haut à droite
     lastPc = pc;
     if (!p || p.round !== s.round || p.word !== s.word) {
       stage.setWord(s.word);

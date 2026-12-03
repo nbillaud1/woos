@@ -21,7 +21,8 @@ async function getJson(url, { fetch: f = globalThis.fetch, timeoutMs = 5000, sig
   const timeout = new Promise((_, rej) => { timer = setTimeout(() => { ctl.abort(); rej(new Error('timeout')); }, timeoutMs); });
   const run = async () => {
     if (signal?.aborted) throw new Error('aborted');
-    const res = await f(url, { signal: ctl.signal, cache: 'no-store' });
+    const headers = url.includes('wiktionary.org') ? { 'Api-User-Agent': 'wOOs (https://github.com/nbillaud1/woos)' } : undefined; // règle d'usage de l'API Wikimedia
+    const res = await f(url, { signal: ctl.signal, cache: 'no-store', headers });
     if (res.status !== 200) throw new Error('http');
     return res.json();
   };
