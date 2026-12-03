@@ -71,7 +71,7 @@ export function buildWord(text, font, keepCase = false) {
     const pivot = new THREE.Group();
     const ci = tiles.length % 3;
     pivot.add(new THREE.Mesh(geos[0], mats[ci]));
-    const lm = ci === 1 ? ink : white;
+    const lm = white; // lettres blanches sur toutes les couleurs, jaune compris (choix de l'utilisateur, 2026-12-03)
     if (hasGlyph(font, ch)) {
       const g = new TextGeometry(ch, { font, size: 1.4, height: 0.3, curveSegments: 6, bevelEnabled: false });
       g.computeBoundingBox();
@@ -83,7 +83,7 @@ export function buildWord(text, font, keepCase = false) {
       pivot.add(m);
     } else {
       const tex = canvasLetter(ch);
-      const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, color: ci === 1 ? 0x1b1b2f : 0xffffff });
+      const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, color: 0xffffff });
       extra.push(mat, tex); letters.push(mat);
       const pg = new THREE.PlaneGeometry(TILE * 0.9, TILE * 0.9);
       geos.push(pg);
