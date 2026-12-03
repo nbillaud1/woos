@@ -282,8 +282,8 @@ textarea{font:inherit;border:4px solid var(--ink);border-radius:var(--r);padding
 #game .turn input::placeholder{opacity:.6}
 /* Balayage au changement de joueur : une bande de la nouvelle couleur traverse l'écran de gauche à droite */
 .sweep{position:fixed;inset:0;z-index:40;pointer-events:none;transform:translateX(-110%);background:linear-gradient(90deg,transparent,var(--sw,#fff) 25%,var(--sw,#fff) 75%,transparent)}
-.sweep.go{animation:sweep .75s cubic-bezier(.6,0,.4,1)}
-@keyframes sweep{0%{transform:translateX(-110%);opacity:.9}100%{transform:translateX(110%);opacity:.9}}
+.sweep.go{animation:sweep .7s ease-in-out}
+@keyframes sweep{0%{transform:translateX(-110%);opacity:.55}100%{transform:translateX(110%);opacity:.55}}
 @media (prefers-reduced-motion:reduce){.sweep.go{animation:none}}
 
 /* Champ lexical : liste déroulante dans le style pop (réglages = jaune) */
@@ -317,3 +317,10 @@ textarea{font:inherit;border:4px solid var(--ink);border-radius:var(--r);padding
   .dd option:hover,.dd option:focus-visible{background:var(--yellow-pale);outline:none}
   .dd option:checked{background:var(--yellow)}
 }
+/* Changement de joueur : les couleurs du joueur glissent en douceur (variables typées pour pouvoir les animer) */
+@property --pc{syntax:'<color>';inherits:true;initial-value:#1D6AE5}
+@property --pc-pale{syntax:'<color>';inherits:true;initial-value:#fff}
+@property --pc-dark{syntax:'<color>';inherits:true;initial-value:#1B1B2F}
+@property --pc-ink{syntax:'<color>';inherits:true;initial-value:#fff}
+#game{transition:--pc .7s ease-in-out,--pc-pale .7s ease-in-out,--pc-dark .7s ease-in-out,--pc-ink .7s ease-in-out}
+@media (prefers-reduced-motion:reduce){#game{transition:none}}

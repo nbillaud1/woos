@@ -99,9 +99,9 @@ export function buildWord(text, font, keepCase = false) {
   return {
     group, box,
     // Une seule couleur pour toutes les tuiles ; lettres blanches ou encre selon la clarté de la tuile.
-    tint(hex) {
+    tint(hex, letter = inkOn(hex)) { // hex et letter : chaîne ou THREE.Color (fondu de couleur, voir stage.js)
       mats.forEach((m) => m.color.set(hex));
-      letters.forEach((m) => m.color.set(inkOn(hex)));
+      letters.forEach((m) => m.color.set(letter));
     },
     update(t) {
       tiles.forEach((p, i) => {
