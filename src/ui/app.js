@@ -189,7 +189,7 @@ export function initApp({ stage, debug = false, forcedWord = null }) {
       $('slot').setAttribute('aria-label', s.word);
     }
     if (s.round !== dupRound) { dups = []; dupRound = s.round; }
-    if (s.flash === 'dup' && s.flashSeq !== dupSeq) { dupSeq = s.flashSeq; dups.push($('song').value.trim()); }
+    if (s.flash === 'dup' && s.flashSeq !== dupSeq) { dupSeq = s.flashSeq; dups.push({ title: $('song').value.trim(), who: s.players[s.current].name }); }
     applyI18n($('game'));
     $('game').classList.toggle('shown', s.phase === 'shown');
     $('form').hidden = s.phase === 'shown'; // le résultat vert reste visible sans défiler
@@ -200,7 +200,7 @@ export function initApp({ stage, debug = false, forcedWord = null }) {
     $('scores').replaceChildren(...s.players.map((pl, i) => {
       const li = el('li', null, i === s.current ? 'cur' : ''); li.append(avatar(pl.name, i), document.createTextNode(pl.name), el('b', String(pl.score))); return li;
     }));
-    const dupLis = dups.map((d) => { const li = el('li', '♪ ' + d, 'no'); li.append(el('em', cur.name)); return li; });
+    const dupLis = dups.map((d) => { const li = el('li', '♪ ' + d.title, 'no'); li.append(el('em', d.who)); return li; }); // nom figé à la tentative
     $('titles').replaceChildren(...(s.cited.length || dupLis.length ? [...s.cited.map((c) => { const li = el('li', '♪ ' + c.title + (c.artist ? ' — ' + c.artist : '')); li.append(el('em', stateName(s, c.player))); return li; }), ...dupLis] : [el('li', t('noCited'))]));
 
     const over = s.phase === 'roundOver';
