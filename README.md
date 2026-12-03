@@ -2,7 +2,7 @@
 
 Jeu de soirée sur un écran partagé (PC ou télé). Un mot est tiré ; chaque joueur, à son tour, a un temps réglable (10 à 90 s, 30 s par défaut) pour citer une chanson dont les paroles contiennent ce mot exact. L'app vérifie les paroles via LRCLIB : vert = validé (+1), rouge = on retente, introuvable = les joueurs tranchent. 10, 20 ou 30 tours (20 par défaut), 1 à 8 joueurs, interface FR ou EN, mots FR, EN ou ES.
 
-État : livré en local le 2026-12-02 (jalon J3). Détail des jalons : `docs/JOURNAL.md`.
+État : jouable en local (jalon J9, 2026-12-03).
 
 ## Jouer
 
