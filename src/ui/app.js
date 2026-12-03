@@ -190,7 +190,7 @@ export function initApp({ stage, debug = false, forcedWord = null }) {
       const x = a.width ? a.left + a.width / 2 : w / 2, y = a.width ? a.top + a.height / 2 : h / 2;
       const r = Math.hypot(Math.max(x, w - x), Math.max(y, h - y));
       document.documentElement.animate({ clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
-        { duration: 1200, easing: 'ease-in-out', pseudoElement: '::view-transition-new(root)' });
+        { duration: 950, easing: 'ease-in-out', pseudoElement: '::view-transition-new(root)' });
     }).catch(() => {});
   }
   function renderGame(s, p) {
