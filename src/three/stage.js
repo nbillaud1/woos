@@ -19,6 +19,13 @@ export function createStage(canvas, slotEl, { showFps = false } = {}) {
   sun.position.set(4, 6, 10);
   scene.add(sun);
   const decor = createDecor(scene, camera);
+  const pcard = document.querySelector('.pcard');
+  // Bande sans décor derrière le panneau des joueurs (s'il est affiché et laisse de la place sur les côtés).
+  function bandOf() {
+    const r = pcard?.getClientRects().length ? pcard.getBoundingClientRect() : null, w = window.innerWidth;
+    if (!r || r.width > w * 0.7) return null;
+    return [(r.left / w) * 2 - 1 + 0.06, (r.right / w) * 2 - 1 - 0.06];
+  }
 
   let font = null, keep = false, tint = '', text = '', word = null, raf = 0, level = 0, frames = 0, t0 = 0;
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -59,6 +66,7 @@ export function createStage(canvas, slotEl, { showFps = false } = {}) {
     const t = reduce.matches ? 0 : ms / 1000; // reduced-motion : mot et caméra immobiles
     camera.position.x = Math.sin(t * 0.5) * 0.3;
     camera.lookAt(0, 0, 0);
+    decor.setBand(bandOf());
     decor.update(t);
     word?.update(t);
     renderer.render(scene, camera);
