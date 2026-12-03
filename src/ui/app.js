@@ -89,7 +89,7 @@ export function initApp({ stage, debug = false, forcedWord = null }) {
   document.addEventListener('woos:font', () => { if ($('home').classList.contains('on')) show('home'); });
 
   // ---------- accueil ----------
-  function openSettings(open) { $('setCard').hidden = !open; $('gearBtn').hidden = open; $('gearBtn').setAttribute('aria-expanded', String(open)); }
+  function openSettings(open) { $('setCard').hidden = !open; $('gearBtn').hidden = open; $('gearBtn').setAttribute('aria-expanded', String(open)); (open ? $('setCard') : document.querySelector('.pcard')).append($('toHistory')); } // « Historique » : sous l'engrenage, ou sous les Réglages ouverts
   async function renderHome() {
     applyI18n();
     document.querySelectorAll('[data-lang]').forEach((b) => b.classList.toggle('on', b.dataset.lang === getLang()));

@@ -18,7 +18,7 @@ export default {
   errMin: 'At least {n} different words are needed (there are {have}).',
   srcTheme: 'Theme', themeLabel: 'Theme (one word)', themeHint: 'Type a theme, e.g. sea', themeGo: 'Search', themeSearching: 'Looking for words…', themeNone: 'No word found for this theme', removeWord: 'Remove {word}', themeOf: 'Theme: {theme}',
   lessRounds: '5 fewer rounds', moreRounds: '5 more rounds', playN: 'Play {n} rounds', tooFew: 'Only {have} words: at least 5 are needed. Pick another theme or list.',
-  srcList: 'Custom list', listLabel: 'List', listEmpty: 'No list: create one in “My lists”.',
+  srcList: 'Custom list', listLabel: 'List', listEmpty: 'No list yet.',
   historyTitle: 'History', noHistory: 'No finished game yet.', clearHistory: 'Clear history', clearConfirm: 'Confirm clearing',
   resumeAsk: 'A game is in progress.', resume: 'Resume', newGame: 'New game',
   warnQuota: 'Storage is full: the latest changes are not saved.', warnUnavailable: 'Storage unavailable (private mode?): the game works but nothing is saved.',

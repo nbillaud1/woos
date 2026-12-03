@@ -18,7 +18,7 @@ export default {
   errMin: 'Il faut au moins {n} mots différents (il y en a {have}).',
   srcTheme: 'Thème', themeLabel: 'Thème (un mot)', themeHint: 'Tape un thème, ex. mer', themeGo: 'Chercher', themeSearching: 'Recherche des mots…', themeNone: 'Aucun mot trouvé pour ce thème', removeWord: 'Retirer {word}', themeOf: 'Thème : {theme}',
   lessRounds: '5 tours de moins', moreRounds: '5 tours de plus', playN: 'Jouer en {n} tours', tooFew: 'Seulement {have} mots : il en faut au moins 5. Choisis un autre thème ou une autre liste.',
-  srcList: 'Liste perso', listLabel: 'Liste', listEmpty: 'Aucune liste : crée-en une dans « Mes listes ».',
+  srcList: 'Liste perso', listLabel: 'Liste', listEmpty: 'Aucune liste pour l’instant.',
   historyTitle: 'Historique', noHistory: 'Aucune partie terminée pour l’instant.', clearHistory: 'Effacer l’historique', clearConfirm: 'Confirmer l’effacement',
   resumeAsk: 'Une partie est en cours.', resume: 'Reprendre', newGame: 'Nouvelle partie',
   warnQuota: 'Stockage plein : les dernières modifications ne sont pas enregistrées.', warnUnavailable: 'Stockage indisponible (mode privé ?) : le jeu fonctionne mais rien n’est enregistré.',
