@@ -225,8 +225,9 @@ textarea{font:inherit;border:4px solid var(--ink);border-radius:var(--r);padding
 
 /* engrenage : coin haut droit de la carte Joueurs, à l'extérieur quand la place le permet */
 .pcard{position:relative}
-.pcard .gear{position:absolute;top:12px;right:12px}
-@media (min-width:901px){.grid2:has(> .settings[hidden]) .pcard .gear{top:0;right:auto;left:calc(100% + 18px)}}
+.pcard .gear{position:absolute;bottom:calc(100% + 10px);right:0} /* écran étroit : au-dessus de la carte, à droite, jamais dedans */
+@media (max-width:900px){.pcard{margin-top:62px}}
+@media (min-width:901px){.grid2:has(> .settings[hidden]) .pcard .gear{bottom:auto;top:0;right:auto;left:calc(100% + 18px)}}
 
 /* croix de fermeture des réglages (remplace l'engrenage quand le panneau est ouvert) */
 .gear[hidden]{display:none}
