@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 const PAL = [0xff5a5f, 0xffc93c, 0x2d7fff];
+const NOTE_PAL = [0xff5a5f, 0x1d6ae5, 0xf0a500, 0x2bb673, 0x8547d9, 0xff7eb6, 0x00a6d6, 0x8d6e63]; // = COLORS de src/ui/dom.js
 const mat = (c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.45, metalness: 0 });
 const rnd = (a, b) => a + Math.random() * (b - a);
 
@@ -9,7 +10,7 @@ const rnd = (a, b) => a + Math.random() * (b - a);
 // Chaque objet dérive lentement sur tout l'écran (coordonnées -1..1 ramenées au champ visible à sa profondeur),
 // sort d'un côté et revient de l'autre ; update(t) est pur en t : t = 0 → décor immobile, réparti sur tout le fond.
 const wrap = (x) => ((((x + 1.2) % 2.4) + 2.4) % 2.4) - 1.2;
-const drift = () => ({ u0: rnd(-1.1, 1.1), v0: rnd(-1, 1), vu: rnd(0.025, 0.06) * (Math.random() < 0.5 ? -1 : 1), vv: rnd(-0.02, 0.02) });
+const drift = () => ({ u0: rnd(-1.1, 1.1), v0: rnd(-1, 1), vu: rnd(0.008, 0.02) * (Math.random() < 0.5 ? -1 : 1), vv: rnd(-0.006, 0.006) });
 export function createDecor(scene, camera) {
   const tanHalf = Math.tan((camera.fov * Math.PI) / 360);
   const place = (o, u, t) => { // u : userData ; renvoie y de base (sans l'oscillation)
@@ -25,21 +26,21 @@ export function createDecor(scene, camera) {
     const m = new THREE.Mesh(geos[i % 5], mat(PAL[i % 3]));
     m.position.z = rnd(-8, -2);
     m.scale.setScalar(rnd(0.6, 1.5));
-    m.userData = { ...drift(), ph: rnd(0, 6.28), sp: rnd(0.4, 1), rx: rnd(0, 0.8), ry: rnd(0, 0.8) };
+    m.userData = { ...drift(), ph: rnd(0, 6.28), sp: rnd(0.4, 1), rx: rnd(0, 0.4), ry: rnd(0, 0.4) };
     group.add(m); shapes.push(m);
   }
   const headG = new THREE.SphereGeometry(0.25, 16, 12), stemG = new THREE.CylinderGeometry(0.045, 0.045, 1, 8);
   for (let i = 0; i < 14; i++) {
-    const g = new THREE.Group(), c = mat(i % 2 ? 0xff5a5f : i % 4 ? 0x2d7fff : 0xffc93c); // notes : rouges, jaunes et bleues (plus de noires)
+    const g = new THREE.Group(), c = mat(NOTE_PAL[((i >> 1) + (i % 2) * 4) % 8]); // notes de toutes les couleurs (celles des joueurs)
     const note = (x) => { // tête + hampe
       const head = new THREE.Mesh(headG, c); head.scale.set(1.25, 0.9, 0.9); head.position.x = x;
       const stem = new THREE.Mesh(stemG, c); stem.position.set(x + 0.27, 0.5, 0);
       g.add(head, stem);
     };
     note(0);
-    if (i % 2) { // double croche : deux notes reliées par deux barres
+    if (i % 2) { // double croche : deux notes reliées par une barre
       note(0.75);
-      for (const y of [0.94, 0.72]) { const beam = new THREE.Mesh(new RoundedBoxGeometry(0.84, 0.13, 0.08, 2, 0.03), c); beam.position.set(0.645, y, 0); g.add(beam); }
+      for (const y of [0.94]) { const beam = new THREE.Mesh(new RoundedBoxGeometry(0.84, 0.13, 0.08, 2, 0.03), c); beam.position.set(0.645, y, 0); g.add(beam); }
     } else {
       const flag = new THREE.Mesh(new RoundedBoxGeometry(0.4, 0.2, 0.08, 2, 0.04), c); flag.position.set(0.45, 0.9, 0); flag.rotation.z = -0.6; g.add(flag);
     }
