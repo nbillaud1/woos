@@ -58,6 +58,12 @@ input{font:inherit;width:100%;border:4px solid var(--ink);border-radius:999px;pa
 .tabs:has(.tab:first-child.sel)+.tabpanel{border-top-left-radius:0}.tabs:has(.tab:last-child.sel)+.tabpanel{border-top-right-radius:0}
 .tab.sel.blueish{background:var(--blue-pale)}
 .btn:disabled{opacity:.4;cursor:default;box-shadow:0 2px 0 var(--ink)}
+.tcard{background:var(--blue-pale);border:4px solid var(--ink);border-radius:18px;box-shadow:0 5px 0 var(--ink);overflow:hidden}
+.thead{display:flex}
+.th{flex:1;font-family:'Baloo 2';font-weight:800;font-size:1.15em;padding:.45em .8em .3em;border-bottom:4px solid var(--ink);background:#C9DDFB;color:rgba(27,27,47,.6);cursor:pointer}
+.th+.th{border-left:4px solid var(--ink)}
+.th.sel{border-bottom-color:transparent;background:transparent;color:var(--ink)}
+.tbody{padding:4px 12px 12px}
 .note{position:absolute;right:10px;top:10px;font-size:.75em;font-weight:700;background:var(--ink);color:#fff;border-radius:999px;padding:.15em .6em}
 .scores{font-size:.9em}
 .scores li{display:flex;gap:6px;align-items:center;padding:2px 0}.scores li b{margin-left:auto}
@@ -70,20 +76,20 @@ input{font:inherit;width:100%;border:4px solid var(--ink);border-radius:999px;pa
 
 <div class="flow">
 
-<section class="step"><h2><i>1</i>Accueil — onglet « Sur cet écran »</h2>
+<section class="step"><h2><i>1</i>Accueil — onglet « Joueurs » (jeu sur cet écran)</h2>
 <div class="phone">
   <div class="logo"><b style="background:var(--red)">w</b><b style="background:var(--yellow)">O</b><b style="background:var(--blue)">O</b><b style="background:var(--red)">s</b></div>
-  <div><div class="tabs"><span class="tab sel blueish">Sur cet écran</span><span class="tab">Salons</span></div>
-  <div class="tabpanel pale-blue"><h3>Joueurs</h3><ul class="plist"><li><span class="av" style="background:#FF5A5F">N</span>nat</li><li><span class="av" style="background:#1D6AE5">L</span>Léa</li></ul></div></div>
+  <div class="tcard"><div class="thead"><span class="th sel">Joueurs</span><span class="th">Salon</span></div>
+    <div class="tbody"><ul class="plist"><li><span class="av" style="background:#FF5A5F">N</span>nat</li><li><span class="av" style="background:#1D6AE5">L</span>Léa</li></ul>
+    <div style="margin-top:8px"><button class="btn blue small">Ajouter un joueur</button></div></div></div>
   <button class="btn blue" style="margin-top:auto">Jouer !</button>
 </div></section>
 
-<section class="step"><h2><i>1 bis</i>Accueil — onglet « Salons »</h2>
+<section class="step"><h2><i>1 bis</i>Accueil — onglet « Salon »</h2>
 <div class="phone">
   <div class="logo"><b style="background:var(--red)">w</b><b style="background:var(--yellow)">O</b><b style="background:var(--blue)">O</b><b style="background:var(--red)">s</b></div>
-  <div><div class="tabs"><span class="tab">Sur cet écran</span><span class="tab sel">Salons</span></div>
-  <div class="tabpanel"><h3>Jouer en ligne</h3>
-    <p class="hint" style="text-align:left;margin-bottom:8px">Chacun joue sur son appareil, où qu'il soit.</p>
+  <div class="tcard"><div class="thead"><span class="th">Joueurs</span><span class="th sel">Salon</span></div>
+    <div class="tbody"><p class="hint" style="text-align:left;margin:0 0 8px">Chacun joue sur son appareil, où qu'il soit.</p>
     <div style="display:grid;gap:8px"><button class="btn blue">Créer un salon</button><button class="btn ghost">Rejoindre avec un code</button></div></div></div>
   <button class="btn blue" style="margin-top:auto" disabled>Jouer !</button>
   <p class="hint">« Jouer ! » est grisé : dans cet onglet, on passe par un salon.</p>
