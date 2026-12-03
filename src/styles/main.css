@@ -27,7 +27,7 @@ h1,h2,h3{font-family:'Baloo 2','Fredoka',sans-serif;margin:0;line-height:1}
 .btn:hover{transform:translateY(-2px) rotate(-1deg);box-shadow:0 8px 0 var(--ink)}
 .btn:active{transform:translateY(5px);box-shadow:0 1px 0 var(--ink)}
 .btn:focus-visible,input:focus-visible,.chip:focus-visible{outline:4px solid var(--blue);outline-offset:3px}
-.btn.red{background:var(--red);color:var(--ink)}.btn.blue{background:var(--blue-deep);color:#fff}.btn.yellow{background:var(--yellow);color:var(--ink)}.btn.ghost{background:#fff}
+.btn.red{background:var(--red);color:#fff}.btn.blue{background:var(--blue-deep);color:#fff}.btn.yellow{background:var(--yellow);color:var(--ink)}.btn.ghost{background:#fff}
 .btn.armed{background:var(--ink);color:var(--yellow)} /* suppression armée : second clic = confirmer */
 .btn:disabled{opacity:.45;cursor:default;transform:none;box-shadow:0 2px 0 var(--ink)}
 /* Charte : rouge = annuler/retour/supprimer, jaune = réglages, bleu = lancer/ajouter/confirmer */
@@ -45,7 +45,7 @@ input[type=text]{font:inherit;border:4px solid var(--ink);border-radius:999px;pa
 .chips{display:flex;flex-wrap:wrap;gap:.5em}
 .chip{font:inherit;font-weight:600;border:3px solid var(--ink);background:#fff;border-radius:999px;padding:.3em .9em;cursor:pointer;display:inline-flex;align-items:center;gap:.4em;min-height:40px}
 .chip.sel{background:var(--yellow);color:var(--ink);transform:rotate(-2deg)}
-.chip .x{background:var(--red);color:var(--ink);border-radius:50%;width:1.4em;height:1.4em;display:grid;place-items:center;font-size:.8em;border:2px solid var(--ink);cursor:pointer;line-height:1}
+.chip .x{background:var(--red);color:#fff;border-radius:50%;width:1.4em;height:1.4em;display:grid;place-items:center;font-size:.8em;border:2px solid var(--ink);cursor:pointer;line-height:1}
 .avatar{width:1.8em;height:1.8em;border-radius:50%;border:3px solid var(--ink);display:grid;place-items:center;font-weight:700;color:#fff;font-size:.9em}
 /* game */
 .game{max-width:1500px;margin:0 auto;display:grid;grid-template-columns:1fr minmax(260px,24%);gap:clamp(12px,2vw,28px);min-height:calc(100vh - clamp(24px,4.4vw,72px))}
@@ -92,7 +92,7 @@ input[type=text]{font:inherit;border:4px solid var(--ink);border-radius:999px;pa
 @keyframes spin{to{transform:rotate(360deg)}}
 .plist .row .avatar{flex:none}
 .plist .x{flex:none}
-.x{background:var(--red);color:var(--ink);border:2px solid var(--ink);border-radius:50%;width:2em;height:2em;cursor:pointer;font:inherit;line-height:1}
+.x{background:var(--red);color:#fff;border:2px solid var(--ink);border-radius:50%;width:2em;height:2em;cursor:pointer;font:inherit;line-height:1}
 .titles .who2{margin-left:auto;opacity:.65;font-size:.85em}
 #glow{position:fixed;inset:0;z-index:5;pointer-events:none;border:0 solid transparent;opacity:0}
 #glow.ok,#glow.ko{opacity:1;border-width:12px}
