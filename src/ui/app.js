@@ -327,7 +327,7 @@ export function initApp({ stage, debug = false, forcedWord = null }) {
   }
   $('themeGo').addEventListener('click', searchTheme);
   $('themeIn').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); searchTheme(); } });
-  $('themeIn').addEventListener('input', (e) => { const v = e.target.value.replace(/\s+/g, ''); if (v !== e.target.value) e.target.value = v; }); // un seul mot : pas d'espace
+  $('themeIn').addEventListener('input', (e) => { const v = e.target.value.replace(/[^\p{L}]+/gu, ''); if (v !== e.target.value) e.target.value = v; }); // un seul mot : lettres seulement (ni espace, ni tiret, ni apostrophe)
   document.querySelectorAll('[data-src]').forEach((b) => b.addEventListener('click', () => { cfg.source = b.dataset.src; renderHome(); }));
   $('src').addEventListener('keydown', (e) => { // onglets : flèches gauche/droite, Début/Fin
     const tabs = [...$('src').querySelectorAll('[data-src]')], i = tabs.indexOf(document.activeElement);
