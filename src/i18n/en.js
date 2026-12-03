@@ -27,7 +27,7 @@ export default {
   joinTitle: 'Join a room', codeLabel: 'Room code', yourName: 'Your name', enterRoom: 'Enter the room', joinHint: 'The code comes from the person who created the room.',
   errNotFound: 'Room not found', errNotFoundD: 'Check the code, or ask for it again.', errFull: 'Room is full', errFullD: 'There are already 8 players in this room.',
   errConn: 'Cannot connect', errConnD: 'The rooms server is not answering. Try again in a moment.', errCode: 'The code has 4 letters.', errNoName: 'Enter your name.',
-  roomCode: 'Room code', copyLink: 'Copy link', copied: 'Link copied', membersN: 'Players ({n})', hostBadge: 'host', you: '(you)', hostNote: 'host', guestNote: 'guest',
+  roomCode: 'Room code', copyLink: 'Copy link', copied: 'Link copied', membersN: 'Players ({n})', hostBadge: 'Host', you: '(you)', hostNote: 'Host', guestNote: 'Guest',
   closeRoom: 'Close the room', leaveRoom: 'Leave the room', guestWait: 'You are in the room. Waiting for {name} to start…', onlyHost: 'Only the host can change them.',
   modify: 'Edit', launch: 'Start the game', needTwo: 'At least 2 players are needed to start.', writing: '{name} is typing…', judging: '{name} is deciding…',
   hostLeft: '{name} left the room. The game is over.', connLost: 'Connection lost. The game is over.', againRoom: 'Play again in the room',

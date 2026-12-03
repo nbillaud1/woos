@@ -27,7 +27,7 @@ export default {
   joinTitle: 'Rejoindre un salon', codeLabel: 'Code du salon', yourName: 'Ton nom', enterRoom: 'Entrer dans le salon', joinHint: 'Le code est donné par la personne qui a créé le salon.',
   errNotFound: 'Salon introuvable', errNotFoundD: 'Vérifie le code, ou demande-le à nouveau.', errFull: 'Salon complet', errFullD: 'Il y a déjà 8 joueurs dans ce salon.',
   errConn: 'Connexion impossible', errConnD: 'Le serveur des salons ne répond pas. Réessaie dans un instant.', errCode: 'Le code a 4 lettres.', errNoName: 'Donne ton nom.',
-  roomCode: 'Code du salon', copyLink: 'Copier le lien', copied: 'Lien copié', membersN: 'Joueurs ({n})', hostBadge: 'créateur', you: '(toi)', hostNote: 'créateur', guestNote: 'invité',
+  roomCode: 'Code du salon', copyLink: 'Copier le lien', copied: 'Lien copié', membersN: 'Joueurs ({n})', hostBadge: 'Créateur', you: '(toi)', hostNote: 'Créateur', guestNote: 'Invité',
   closeRoom: 'Fermer le salon', leaveRoom: 'Quitter le salon', guestWait: 'Tu es dans le salon. En attente du lancement par {name}…', onlyHost: 'Seul le créateur peut les changer.',
   modify: 'Modifier', launch: 'Lancer la partie', needTwo: 'Il faut au moins 2 joueurs pour lancer.', writing: '{name} écrit…', judging: '{name} tranche…',
   hostLeft: '{name} a quitté le salon. La partie est terminée.', connLost: 'Connexion perdue. La partie est terminée.', againRoom: 'Rejouer dans le salon',

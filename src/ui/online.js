@@ -29,7 +29,11 @@ export function initOnline(h) {
     $('lobCount').textContent = t('membersN', { n: members.length });
     $('lobMembers').replaceChildren(...members.map((m, i) => {
       const li = el('li'); li.append(avatar(m.name, i), document.createTextNode(m.id === me ? `${m.name} ${t('you')}` : m.name));
-      if (m.host) li.append(el('em', t('hostBadge')));
+      if (m.host) { // icône d'hôte (couronne) au lieu d'une pastille ; le texte reste pour les lecteurs d'écran
+        const c = el('span', null, 'hosticon'); c.title = t('hostBadge'); c.setAttribute('role', 'img'); c.setAttribute('aria-label', t('hostBadge'));
+        c.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z" fill="var(--yellow)" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/></svg>';
+        li.append(c);
+      }
       return li;
     }));
     $('lobRecap').textContent = recap;
