@@ -134,11 +134,8 @@ export function initApp({ stage, debug = false, forcedWord = null }) {
     $('play').disabled = short; // choix : « Jouer » désactivé, pas de plafonnement silencieux
     if (short) openSettings(true); // sinon « Jouer » grisé sans explication visible
     const d = await loadWords(cfg.wordLang);
-    $('fields').replaceChildren(...d.fields.map((f) => {
-      const b = el('button', f.label[getLang()], 'chip' + (f.id === cfg.field ? ' sel' : '')); b.type = 'button';
-      b.addEventListener('click', () => { cfg.field = f.id; renderHome(); });
-      return b;
-    }));
+    $('fields').replaceChildren(...d.fields.map((f) => { const o = el('option', f.label[getLang()]); o.value = f.id; return o; })); // liste déroulante
+    $('fields').value = cfg.field;
     const src = list ? list.name : cfg.source === 'theme' ? cfg.theme || t('srcTheme') : cfg.source === 'field' ? d.fields.find((f) => f.id === cfg.field).label[getLang()] : t('srcRandom');
     $('recap').textContent = [src, wordLang.toUpperCase(), t('nSec', { n: cfg.turnSec }), t('nRounds', { n: cfg.rounds })].join(' · ');
   }
@@ -333,6 +330,7 @@ export function initApp({ stage, debug = false, forcedWord = null }) {
   $('themeIn').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); searchTheme(); } });
   document.querySelectorAll('[data-src]').forEach((b) => b.addEventListener('click', () => { cfg.source = b.dataset.src; renderHome(); }));
   document.querySelectorAll('[data-wl]').forEach((b) => b.addEventListener('click', () => { cfg.wordLang = b.dataset.wl; if (cfg.source === 'theme' && cfg.theme) { $('themeIn').value = cfg.theme; searchTheme(); } else renderHome(); }));
+  $('fields').addEventListener('change', (e) => { cfg.field = e.target.value; renderHome(); });
   $('addp').addEventListener('click', () => { if (cfg.players.length < 8) { cfg.players.push(''); renderHome(); } });
   $('play').addEventListener('click', start);
   $('again').addEventListener('click', start);
