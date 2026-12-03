@@ -104,7 +104,7 @@ export function initApp({ stage, debug = false, forcedWord = null }) {
       return row;
     }));
     $('addp').disabled = cfg.players.length >= 8;
-    document.querySelectorAll('[data-src]').forEach((b) => b.classList.toggle('sel', b.dataset.src === cfg.source));
+    document.querySelectorAll('[data-src]').forEach((b) => { const on = b.dataset.src === cfg.source; b.classList.toggle('sel', on); b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; }); // onglets
     document.querySelectorAll('[data-wl]').forEach((b) => b.classList.toggle('sel', b.dataset.wl === cfg.wordLang));
     $('fieldBox').hidden = cfg.source !== 'field';
     $('listBox').hidden = cfg.source !== 'list';
@@ -328,6 +328,12 @@ export function initApp({ stage, debug = false, forcedWord = null }) {
   $('themeGo').addEventListener('click', searchTheme);
   $('themeIn').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); searchTheme(); } });
   document.querySelectorAll('[data-src]').forEach((b) => b.addEventListener('click', () => { cfg.source = b.dataset.src; renderHome(); }));
+  $('src').addEventListener('keydown', (e) => { // onglets : flèches gauche/droite, Début/Fin
+    const tabs = [...$('src').querySelectorAll('[data-src]')], i = tabs.indexOf(document.activeElement);
+    const j = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+    if (i < 0 || j === undefined) return;
+    e.preventDefault(); const t = tabs[(j + tabs.length) % tabs.length]; cfg.source = t.dataset.src; renderHome(); t.focus();
+  });
   document.querySelectorAll('[data-wl]').forEach((b) => b.addEventListener('click', () => { cfg.wordLang = b.dataset.wl; if (cfg.source === 'theme' && cfg.theme) { $('themeIn').value = cfg.theme; searchTheme(); } else renderHome(); }));
   $('lists').addEventListener('change', (e) => { cfg.listId = e.target.value; renderHome(); });
   $('fields').addEventListener('change', (e) => { cfg.field = e.target.value; renderHome(); });

@@ -31,8 +31,9 @@
       </div>
       <div class="card settings" id="setCard" hidden><button class="x setx" id="setClose" type="button" data-ia="closeSettings"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6 18 18M18 6 6 18" stroke="var(--ink)" stroke-width="3.5" stroke-linecap="round"/></svg></button>
         <h2><span data-i="settings"></span></h2>
-        <div><span class="lab" data-i="source"></span>
-          <div class="chips" id="src"><button class="chip" type="button" data-src="random" data-i="srcRandom"></button><button class="chip" type="button" data-src="field" data-i="srcField"></button><button class="chip" type="button" data-src="list" data-i="srcList"></button><button class="chip" type="button" data-src="theme" data-i="srcTheme"></button></div></div>
+        <div><span class="lab" id="srcLab" data-i="source"></span>
+          <div class="tabs" id="src" role="tablist" aria-labelledby="srcLab"><button class="tab" type="button" role="tab" data-src="random" data-i="srcRandom"></button><button class="tab" type="button" role="tab" data-src="field" data-i="srcField"></button><button class="tab" type="button" role="tab" data-src="list" data-i="srcList"></button><button class="tab" type="button" role="tab" data-src="theme" data-i="srcTheme"></button></div></div>
+        <div class="tabpanel" role="tabpanel" aria-labelledby="srcLab">
         <div id="fieldBox" hidden><label class="lab" for="fields" data-i="field"></label><div class="selwrap"><select class="dd" id="fields"></select></div></div>
         <div id="listBox" hidden><label class="lab" for="lists" data-i="listLabel"></label><div class="selwrap" id="listWrap"><select class="dd" id="lists"></select></div><span id="listNone" data-i="listEmpty" hidden></span></div>
         <div id="themeBox" hidden><label class="lab" for="themeIn" data-i="themeLabel"></label>
@@ -40,6 +41,7 @@
           <div class="lab" id="themeMsg" role="status"></div><div class="chips" id="themeWords"></div></div>
         <div id="wlBox"><span class="lab" data-i="wordLang"></span>
           <div class="chips" id="wlang"><button class="chip" type="button" data-wl="fr">FR</button><button class="chip" type="button" data-wl="en">EN</button><button class="chip" type="button" data-wl="es">ES</button></div></div>
+        </div>
         <div class="knobs">
           <div class="knob"><span class="lab" id="turnLab" data-i="turnTime"></span>
             <div class="stepper" role="group" aria-labelledby="turnLab"><button type="button" class="stp" id="turnDown" data-ia="lessTime"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><output id="turnOut" aria-live="polite">30 s</output><button type="button" class="stp" id="turnUp" data-ia="moreTime"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>
