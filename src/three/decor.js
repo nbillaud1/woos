@@ -20,7 +20,7 @@ export function createDecor(scene) {
     group.add(m); shapes.push(m);
   }
   for (let i = 0; i < 7; i++) {
-    const g = new THREE.Group(), c = mat(i % 2 ? 0xff5a5f : 0x1b1b2f);
+    const g = new THREE.Group(), c = mat(i % 2 ? 0xff5a5f : i % 4 ? 0x2d7fff : 0xffc93c); // notes : rouges, jaunes et bleues (plus de noires)
     const head = new THREE.Mesh(new THREE.SphereGeometry(0.25, 16, 12), c); head.scale.set(1.25, 0.9, 0.9);
     const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 1, 8), c); stem.position.set(0.27, 0.5, 0);
     const flag = new THREE.Mesh(new RoundedBoxGeometry(0.4, 0.2, 0.08, 2, 0.04), c); flag.position.set(0.45, 0.9, 0); flag.rotation.z = -0.6;
