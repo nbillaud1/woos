@@ -12,7 +12,7 @@ export function initHistory({ getHistory, clearHistory, sourceLabel, onBack }) {
       const li = el('li', null, 'game');
       const d = new Date(g.date);
       li.append(el('b', isNaN(d) ? '?' : d.toLocaleString(getLang()), 'when'),
-        el('span', `${g.wordLang.toUpperCase()} · ${await sourceLabel(g.source, g.wordLang)}${g.rounds && g.turnSec ? ` · ${t('nRounds', { n: g.rounds })} · ${t('nSec', { n: g.turnSec })}` : ''}`, 'meta'));
+        el('span', `${g.wordLang.toUpperCase()} · ${await sourceLabel(g.source, g.wordLang)}${g.rounds && g.turnSec ? ` · ${t('nRounds', { n: g.rounds })} · ${t('nSec', { n: g.turnSec })}` : ''}${g.online ? ` · ${t('online')}` : ''}`, 'meta'));
       const ps = el('span', null, 'ps');
       g.players.forEach((p) => { const win = g.winners.includes(p.name), s = el('span', null, win ? 'w' : ''); if (win) s.append(trophy(), ' '); s.append(`${p.name} ${p.score}`); ps.append(s); });
       li.append(ps);

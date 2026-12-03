@@ -14,7 +14,7 @@ export function createController({ search, onState = () => {}, now = Date.now, c
     state = step(state, { ...action, now: now() });
     if (state === prev) return state;
     if (prev?.phase === 'checking' && state.phase !== 'checking') ctl?.abort();
-    if (state.phase === 'roundOver' && prev?.phase !== 'roundOver') rounds.push({ round: state.round, word: state.word, cited: state.cited });
+    if ((state.phase === 'roundOver' && prev?.phase !== 'roundOver') || (state.phase === 'over' && !['roundOver', 'over'].includes(prev?.phase))) rounds.push({ round: state.round, word: state.word, cited: state.cited }); // fin directe (départ en ligne) : le tour en cours compte aussi
     if (action.type === 'START') rounds = [];
     if (state.phase === 'checking' && prev?.phase !== 'checking') check(state.pending, state.word);
     onState(state, prev);

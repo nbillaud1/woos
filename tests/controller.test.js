@@ -115,3 +115,13 @@ describe('données et i18n', () => {
   it('fr et en ont exactement les mêmes clés', () => expect(Object.keys(fr).sort()).toEqual(Object.keys(en).sort()));
   it('aucune valeur vide', () => [...Object.values(fr), ...Object.values(en)].forEach((v) => expect(v.length).toBeGreaterThan(0)));
 });
+
+describe('controller : départ en ligne', () => {
+  it('fin directe par départ : le tour en cours est gardé dans le récapitulatif', async () => {
+    const { c } = mk(async () => [song('une mot0 ici')]);
+    c.dispatch({ type: 'SUBMIT', title: 'x' }); await flush();
+    c.dispatch({ type: 'LEAVE', index: 1 });
+    expect(c.getState().phase).toBe('over');
+    expect(c.getRounds()).toEqual([expect.objectContaining({ round: 1, cited: [expect.anything()] })]);
+  });
+});

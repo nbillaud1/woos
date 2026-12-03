@@ -28,6 +28,11 @@ npm run check:words  # valide src/data/{fr,en,es}.json
 
 Paramètres d'URL : `?fps` affiche un compteur d'images par seconde, `?debug` la durée de chaque vérification LRCLIB dans la console.
 
+## Salons en ligne (chacun sur son appareil)
+Onglet « Salon » de l'accueil : un joueur crée un salon (code de 4 lettres, ou lien `?salon=CODE`), les autres le rejoignent. L'ordinateur du créateur fait tourner la partie ; le serveur (`worker/`, Cloudflare Worker + Durable Object) ne fait que relayer et ne garde rien.
+- En local : `npm run rooms:dev` (serveur sur `ws://localhost:8787`, sans compte) puis `npm run dev` ; test de fumée : `npm run rooms:smoke`.
+- En production (plus tard, après `wrangler deploy` avec un compte Cloudflare) : construire avec `VITE_ROOMS_URL=wss://<nom>.workers.dev npm run build`. Sans cette variable, le jeu cherche `ws://localhost:8787`. Le serveur n'accepte que les origines `localhost` et `https://nbillaud1.github.io`.
+
 ## Données
 
 Listes perso, réglages, historique (50 dernières parties) et partie en cours restent dans le localStorage du navigateur (clés `woos.v1.*`). Aucune parole n'est stockée ; seul le titre part vers `https://lrclib.net` (avec l'artiste si une suggestion a été choisie). Pendant la saisie (3 caractères et plus), le texte tapé part vers `https://itunes.apple.com` pour proposer des titres ; rien n'est conservé, et si ce service ne répond pas la saisie marche comme avant. Avec la source « Thème », le mot tapé part (seul) vers `https://fr.wiktionary.org` (thésaurus, français) ou `https://api.datamuse.com` (anglais, espagnol, secours du français) pour trouver des mots liés ; les mots gardés sont enregistrés dans les réglages locaux.

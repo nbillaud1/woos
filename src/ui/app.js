@@ -15,6 +15,7 @@ import { pale, inkOn, dark } from '../core/color.js';
 import { initEditor } from './editor.js';
 import { initHistory } from './history.js';
 import { initCombo } from './combo.js';
+import { initOnline } from './online.js';
 
 const loaders = { fr: () => import('../data/fr.json'), en: () => import('../data/en.json'), es: () => import('../data/es.json') };
 const dataCache = {};
@@ -52,24 +53,26 @@ export function initApp({ stage, debug = false, forcedWord = null }) {
   const saveCfg = () => store.save('settings', { uiLang: getLang(), wordLang: cfg.wordLang,
     source: { type: cfg.source, id: cfg.source === 'field' ? cfg.field : cfg.source === 'list' ? cfg.listId : cfg.source === 'theme' ? cfg.theme : null }, themeWords: cfg.themeWords, players: cfg.players, turnSec: cfg.turnSec, rounds: cfg.rounds, sound: !audio.isMuted() });
   const curList = () => (cfg.source === 'list' ? lists.find((l) => l.id === cfg.listId) : null);
+  let homeTab = 'players'; // onglet de la carte d'accueil : 'players' | 'room'
   let meta = null; // réglages de la partie en cours (pour l'historique, y compris après reprise)
   let lastGlow = 0, glowTimer = 0;
   let dups = [], dupRound = 0, dupSeq = 0; // doublons refusés du tour (affichage barré seulement, non sauvegardés)
 
+  let online = null; // initOnline() plus bas (renderHome et pushGame l'appellent seulement après)
   const combo = initCombo($('song'), $('sugList'));
   const suggester = createSuggester(searchLyrics, { sources: [searchDeezer, searchItunes] });
   let sugKey = ''; // manche déjà interrogée (une seule recherche par fin de manche)
-  const ctrl = createController({ search: searchLyrics, debug, onState: (s, p) => { renderGame(s, p); persist(s, p); } });
+  const ctrl = createController({ search: searchLyrics, debug, onState: (s, p) => { renderGame(s, p); persist(s, p); pushGame(s); } });
 
   // Après chaque étape : partie en cours sauvegardée (sans paroles) ; à la fin : historique, puis effacement.
   function persist(s, p) {
-    if (s.phase !== 'over') { store.save('current', { ...snapshotGame(s, ctrl.getRounds(), Date.now()), meta }); return; }
+    if (s.phase !== 'over') { if (!meta?.online) store.save('current', { ...snapshotGame(s, ctrl.getRounds(), Date.now()), meta }); return; } // en ligne : pas de reprise
     if (p?.phase !== 'over' && meta) {
       history = addHistory(history, { date: new Date().toISOString(), wordLang: meta.wordLang, source: meta.source, rounds: s.rounds, turnSec: Math.round(s.turnMs / 1000),
-        players: s.players.map(({ name, score }) => ({ name, score })), winners: winners(s) });
+        players: s.players.map(({ name, score }) => ({ name, score })), winners: winners(s), ...(meta.online ? { online: true } : {}) });
       store.save('history', history);
     }
-    store.remove('current');
+    if (!meta?.online) store.remove('current');
   }
   const name = (i) => cfg.players[i].trim() || t('playerN', { n: i + 1 });
   const stateName = (s, i) => s.players[i].name;
@@ -104,6 +107,8 @@ export function initApp({ stage, debug = false, forcedWord = null }) {
       return row;
     }));
     $('addp').disabled = cfg.players.length >= 8;
+    for (const b of document.querySelectorAll('[data-htab]')) { const on = b.dataset.htab === homeTab; b.classList.toggle('sel', on); b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; }
+    $('playersPanel').hidden = homeTab !== 'players'; $('roomPanel').hidden = homeTab !== 'room';
     document.querySelectorAll('[data-src]').forEach((b) => { const on = b.dataset.src === cfg.source; b.classList.toggle('sel', on); b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; }); // onglets
     document.querySelectorAll('[data-wl]').forEach((b) => b.classList.toggle('sel', b.dataset.wl === cfg.wordLang));
     $('fieldBox').hidden = cfg.source !== 'field';
@@ -130,13 +135,14 @@ export function initApp({ stage, debug = false, forcedWord = null }) {
     $('shortMsg').hidden = !msg; $('shortMsg').textContent = msg;
     $('playN').hidden = !fit; $('playN').textContent = t('playN', { n: fit });
     $('playN').onclick = () => { cfg.rounds = fit; renderHome(); };
-    $('play').disabled = short; // choix : « Jouer » désactivé, pas de plafonnement silencieux
+    $('play').disabled = short || homeTab === 'room'; // choix : « Jouer » désactivé, pas de plafonnement silencieux
     if (short) openSettings(true); // sinon « Jouer » grisé sans explication visible
     const d = await loadWords(cfg.wordLang);
     $('fields').replaceChildren(...d.fields.map((f) => { const o = el('option', f.label[getLang()]); o.value = f.id; return o; })); // liste déroulante
     $('fields').value = cfg.field;
     const src = list ? list.name : cfg.source === 'theme' ? cfg.theme || t('srcTheme') : cfg.source === 'field' ? d.fields.find((f) => f.id === cfg.field).label[getLang()] : t('srcRandom');
     $('recap').textContent = [src, wordLang.toUpperCase(), t('nSec', { n: cfg.turnSec }), t('nRounds', { n: cfg.rounds })].join(' · ');
+    online.refresh(short);
   }
 
   async function resolveSource() {
@@ -148,14 +154,14 @@ export function initApp({ stage, debug = false, forcedWord = null }) {
     return { list, wordLang, pool };
   }
 
-  async function start() {
+  async function start(names = null) { // names : membres du salon (partie en ligne, hôte) ; sinon les joueurs de l'écran
     const { list, wordLang, pool } = await resolveSource();
     if (new Set(pool).size < cfg.rounds && !forcedWord) return; // « Jouer » est déjà désactivé ; garde-fou
-    meta = { wordLang, source: list ? { type: 'list', id: list.id, name: list.name } : { type: cfg.source, id: cfg.source === 'field' ? cfg.field : cfg.source === 'theme' ? cfg.theme : null } };
+    meta = { online: !!names, wordLang, source: list ? { type: 'list', id: list.id, name: list.name } : { type: cfg.source, id: cfg.source === 'field' ? cfg.field : cfg.source === 'theme' ? cfg.theme : null } };
     dups = []; dupSeq = 0;
     const words = forcedWord ? Array(cfg.rounds).fill(forcedWord) : drawWords(cfg.source === 'theme' ? pool.slice(0, cfg.rounds * 2) : pool, cfg.rounds); // thème : tirage parmi les plus courants (liste triée)
     show('game');
-    ctrl.dispatch({ type: 'START', players: cfg.players.map((_, i) => name(i)), words, turnMs: cfg.turnSec * 1000 });
+    ctrl.dispatch({ type: 'START', players: names ?? cfg.players.map((_, i) => name(i)), words, turnMs: cfg.turnSec * 1000 });
   }
 
   // ---------- reprise ----------
@@ -180,6 +186,43 @@ export function initApp({ stage, debug = false, forcedWord = null }) {
     if (!hold) glowTimer = setTimeout(() => (g.className = ''), 1200);
   }
 
+  // ---------- salon en ligne ----------
+  // Hôte : le contrôleur tourne ici, `roster` = ids des membres, index = joueur. Invité : `remote` = dernier état reçu (rien ne tourne ici).
+  let remote = null, roster = [], myIdx = null, lastSubmitted = ''; // myIdx null = partie sur cet écran ; -1 = spectateur
+  const gs = () => (remote ? remote.s : ctrl.getState());
+  const getRounds = () => (remote ? remote.rounds : ctrl.getRounds());
+  function pushGame(s) { // temps restant en ms (pas d'horloge absolue), mots à venir retirés
+    if (!online?.isHost() || !roster.length) return;
+    const now = Date.now();
+    online.send('state', { kind: 'game', s: { ...s, words: [], deadline: null, until: null }, dl: s.deadline === null ? null : s.deadline - now,
+      ul: s.until === null ? null : s.until - now, roster, last: lastSubmitted, ...(s.phase === 'over' ? { rounds: ctrl.getRounds() } : {}) });
+  }
+  function applyRemote(d) { // invité : état reçu de l'hôte
+    const prev = remote?.s ?? null, now = Date.now();
+    const s = { ...d.s, deadline: d.dl == null ? null : now + d.dl, until: d.ul == null ? null : now + d.ul };
+    remote = { s, rounds: d.rounds ?? remote?.rounds ?? [], last: d.last ?? '' };
+    myIdx = d.roster.indexOf(online.me());
+    if (!prev) { dups = []; dupSeq = 0; show('game'); }
+    renderGame(s, prev);
+  }
+  function startOnline(members) {
+    roster = members.map((m) => m.id); myIdx = roster.indexOf(online.me());
+    start(members.map((m) => m.name));
+  }
+  function onlineMembers(ms) { // hôte : un invité parti sort de la rotation ; les nouveaux arrivants reçoivent l'état courant
+    const s = ctrl.getState();
+    if (!s) return;
+    roster.forEach((id, i) => { if (!ms.some((m) => m.id === id)) ctrl.dispatch({ type: 'LEAVE', index: i }); });
+    pushGame(ctrl.getState());
+  }
+  function onlineAction(from, d) { // hôte : un invité soumet un titre, comme un envoi local
+    const s = ctrl.getState(), i = roster.indexOf(from);
+    if (!s || s.phase !== 'turn' || i < 0 || i !== s.current || typeof d.title !== 'string') return;
+    lastSubmitted = d.title.trim().slice(0, 120);
+    ctrl.dispatch({ type: 'SUBMIT', title: d.title.slice(0, 120), artist: String(d.artist ?? '').slice(0, 120) });
+  }
+  function resetOnline() { remote = null; roster = []; myIdx = null; ctrl.stop(); $('glow').className = ''; }
+
   let lastPc = '';
   // Changement de joueur : l'écran aux nouvelles couleurs se dévoile en cercle depuis le coin en haut à droite
   // (View Transitions ; sans elle ou en reduced-motion, changement instantané). La nouvelle vue reste vivante (saisie, 3D).
@@ -203,16 +246,16 @@ export function initApp({ stage, debug = false, forcedWord = null }) {
       $('slot').setAttribute('aria-label', s.word);
     }
     if (s.round !== dupRound) { dups = []; dupRound = s.round; }
-    if (s.flash === 'dup' && s.flashSeq !== dupSeq) { dupSeq = s.flashSeq; dups.push({ title: $('song').value.trim(), who: s.players[s.current].name }); }
+    if (s.flash === 'dup' && s.flashSeq !== dupSeq) { dupSeq = s.flashSeq; dups.push({ title: remote ? remote.last : lastSubmitted, who: s.players[s.current].name }); }
     applyI18n($('game'));
     $('game').classList.toggle('shown', s.phase === 'shown');
     $('form').hidden = s.phase === 'shown'; // le résultat vert reste visible sans défiler
     $('round').textContent = t('round', { n: s.round, max: s.rounds });
     const cur = s.players[s.current];
     $('avatar').replaceWith(Object.assign(avatar(cur.name, s.current), { id: 'avatar' }));
-    $('who').textContent = t('turnOf', { name: cur.name });
+    $('who').textContent = t(myIdx === null || myIdx === s.current ? 'turnOf' : 'turnOther', { name: cur.name }); // en ligne, chez les autres : « Au tour de … »
     $('scores').replaceChildren(...s.players.map((pl, i) => {
-      const li = el('li', null, i === s.current ? 'cur' : ''); li.append(avatar(pl.name, i), document.createTextNode(pl.name), el('b', String(pl.score))); return li;
+      const li = el('li', null, i === s.current ? 'cur' : ''); li.append(avatar(pl.name, i), document.createTextNode(pl.name), el('b', String(pl.score))); if (pl.out) li.classList.add('out'); return li;
     }));
     const dupLis = dups.map((d) => { const li = el('li', '♪ ' + d.title, 'no'); li.append(el('em', d.who)); return li; }); // nom figé à la tentative
     $('titles').replaceChildren(...(s.cited.length || dupLis.length ? [...s.cited.map((c) => { const li = el('li', '♪ ' + c.title + (c.artist ? ' — ' + c.artist : '')); li.append(el('em', stateName(s, c.player))); return li; }), ...dupLis] : [el('li', t('noCited'))]));
@@ -222,11 +265,14 @@ export function initApp({ stage, debug = false, forcedWord = null }) {
     $('overCard').hidden = !over;
     const inTurn = s.phase === 'turn';
     if (!inTurn) combo.cancel();
-    $('song').disabled = !inTurn; $('submit').disabled = !inTurn;
+    const mine = myIdx === null || myIdx === s.current, guest = !!remote; // en ligne : seul le joueur dont c'est le tour écrit ; seul l'hôte tranche
+    $('song').disabled = !inTurn || !mine; $('submit').disabled = !inTurn || !mine;
+    $('song').placeholder = inTurn && !mine ? t('writing', { name: cur.name }) : t('song');
+    $('next').hidden = guest;
     $('spin').hidden = s.phase !== 'checking';
-    $('judge').hidden = s.phase !== 'judge';
+    $('judge').hidden = s.phase !== 'judge' || guest;
     $('res').hidden = s.phase !== 'shown';
-    $('msg').textContent = s.phase === 'checking' ? t('checking') : s.phase === 'judge' ? t('unknown')
+    $('msg').textContent = s.phase === 'checking' ? t('checking') : s.phase === 'judge' ? (guest ? t('judging', { name: s.players[0].name }) : t('unknown'))
       : inTurn && s.flash === 'absent' ? t('absent', { word: s.word }) : inTurn && s.flash === 'dup' ? t('dup') : '';
 
     if (s.flashSeq !== lastGlow) { lastGlow = s.flashSeq; if (s.flashSeq) { glow('ko'); audio.play('red'); } }
@@ -242,11 +288,11 @@ export function initApp({ stage, debug = false, forcedWord = null }) {
       $('song').value = '';
     } else if (p?.phase === 'shown') $('glow').className = '';
     if (!over) { suggester.cancel(); sugKey = ''; }
-    if (inTurn && p?.phase !== 'turn') { combo.reset(); if (s.flash) $('song').select(); $('song').focus(); }
+    if (inTurn && mine && p?.phase !== 'turn') { combo.reset(); if (s.flash) $('song').select(); $('song').focus(); }
 
     if (over) {
       if (p?.phase !== 'roundOver') audio.play('over');
-      $('overTitle').textContent = s.endReason === 'time' ? t('roundOverTime', { name: cur.name }) : t('roundOverRefused');
+      $('overTitle').textContent = s.endReason === 'time' ? t('roundOverTime', { name: cur.name }) : s.endReason === 'left' ? t('roundOverLeft', { name: cur.name }) : t('roundOverRefused');
       $('overWord').textContent = `${t('theWord')} : ${s.word}`;
       $('overWord').hidden = !$('overRes').hidden; // la suggestion remplace « Le mot était »
       const key = `${s.round}|${s.word}`;
@@ -269,7 +315,7 @@ export function initApp({ stage, debug = false, forcedWord = null }) {
   }
 
   function updateTimer() {
-    const s = ctrl.getState();
+    const s = gs();
     if (!s) return;
     const ms = s.deadline !== null ? s.deadline - Date.now() : s.remainingMs;
     const sec = Math.max(0, Math.ceil(ms / 1000));
@@ -300,7 +346,9 @@ export function initApp({ stage, debug = false, forcedWord = null }) {
       if (k === 0 || pl.score !== sorted[k - 1].score) rank = k + 1;
       const li = el('li', null, rank === 1 ? 'cur' : ''); li.append(el('span', `${rank}.`), avatar(pl.name, pl.i), document.createTextNode(pl.name), el('b', String(pl.score))); return li;
     }));
-    $('hist').replaceChildren(...ctrl.getRounds().map((r) => {
+    const on = online.active();
+    $('again').hidden = on && !online.isHost(); $('again').textContent = t(on ? 'againRoom' : 'again'); $('menu').textContent = t(on ? 'leaveRoom' : 'menu');
+    $('hist').replaceChildren(...getRounds().map((r) => {
       const d = el('div'); d.append(el('b', String(r.round)), el('span', r.word, 'pill2'),
         el('span', r.cited.length ? r.cited.map((c) => `${s.players[c.player].name} · ${c.title}`).join(' ; ') : t('noTitles'), r.cited.length ? 'tt' : 'tt none'));
       return d;
@@ -310,7 +358,7 @@ export function initApp({ stage, debug = false, forcedWord = null }) {
   // ---------- événements ----------
   document.querySelectorAll('[data-lang]').forEach((b) => b.addEventListener('click', () => {
     setLang(b.dataset.lang); renderHome(); hist.render(); syncSnd();
-    const s = ctrl.getState(); if (s) s.phase === 'over' ? renderEnd(s) : renderGame(s, s);
+    const s = gs(); if (s) s.phase === 'over' ? renderEnd(s) : renderGame(s, s);
   }));
   const stepTurn = (d) => { cfg.turnSec = turnSecOr(Math.min(90, Math.max(10, cfg.turnSec + d))); renderHome(); }; // renderHome sauvegarde déjà
   $('turnDown').addEventListener('click', () => stepTurn(-5));
@@ -346,11 +394,16 @@ export function initApp({ stage, debug = false, forcedWord = null }) {
   $('lists').addEventListener('change', (e) => { cfg.listId = e.target.value; renderHome(); });
   $('fields').addEventListener('change', (e) => { cfg.field = e.target.value; renderHome(); });
   $('addp').addEventListener('click', () => { if (cfg.players.length < 8) { cfg.players.push(''); renderHome(); } });
-  $('play').addEventListener('click', start);
-  $('again').addEventListener('click', start);
-  $('menu').addEventListener('click', () => { ctrl.stop(); show('home'); renderHome(); });
-  $('quit').addEventListener('click', () => { ctrl.stop(); store.remove('current'); $('glow').className = ''; show('home'); renderHome(); });
-  $('form').addEventListener('submit', (e) => { e.preventDefault(); combo.cancel(); ctrl.dispatch({ type: 'SUBMIT', title: $('song').value, artist: combo.chosen()?.artist ?? '' }); });
+  $('play').addEventListener('click', () => start());
+  $('again').addEventListener('click', () => (online.active() ? online.toLobby() : start()));
+  $('menu').addEventListener('click', () => { if (online.active()) return online.leave(); ctrl.stop(); show('home'); renderHome(); });
+  $('quit').addEventListener('click', () => { if (online.active()) return online.leave(); ctrl.stop(); store.remove('current'); $('glow').className = ''; show('home'); renderHome(); });
+  $('form').addEventListener('submit', (e) => {
+    e.preventDefault(); combo.cancel();
+    const title = $('song').value, artist = combo.chosen()?.artist ?? '';
+    lastSubmitted = title.trim();
+    if (remote) online.send('action', { title, artist }); else ctrl.dispatch({ type: 'SUBMIT', title, artist });
+  });
   $('accept').addEventListener('click', () => ctrl.dispatch({ type: 'JUDGE', ok: true }));
   $('refuse').addEventListener('click', () => ctrl.dispatch({ type: 'JUDGE', ok: false }));
   $('next').addEventListener('click', () => ctrl.dispatch({ type: 'NEXT' }));
@@ -372,6 +425,16 @@ export function initApp({ stage, debug = false, forcedWord = null }) {
   document.addEventListener('click', (e) => { if (e.target.closest?.('button')) audio.play('pop'); });
   syncSnd();
 
+  // onglets de la carte d'accueil : Joueurs | Salon
+  const setHomeTab = (v) => { homeTab = v; renderHome(); };
+  document.querySelectorAll('[data-htab]').forEach((b) => b.addEventListener('click', () => setHomeTab(b.dataset.htab)));
+  $('htabs').addEventListener('keydown', (e) => {
+    const tabs = [...$('htabs').querySelectorAll('[data-htab]')], i = tabs.indexOf(document.activeElement);
+    const j = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+    if (i < 0 || j === undefined) return;
+    e.preventDefault(); const tb = tabs[(j + tabs.length) % tabs.length]; setHomeTab(tb.dataset.htab); tb.focus();
+  });
+
   // ---------- listes et historique ----------
   const sourceLabel = async (src, wl) => {
     if (src.type === 'list') return src.name;
@@ -387,6 +450,8 @@ export function initApp({ stage, debug = false, forcedWord = null }) {
   $('resNo').addEventListener('click', () => { store.remove('current'); $('resume').hidden = true; });
 
   $('themeIn').value = cfg.theme;
+  online = initOnline({ show, openSettings, renderHome, hostName: () => name(0), recap: () => $('recap').textContent, startGame: startOnline, onGame: applyRemote,
+    onMembers: onlineMembers, onAction: onlineAction, onLobby: () => { remote = null; roster = []; myIdx = null; ctrl.stop(); $('glow').className = ''; }, onEnd: resetOnline });
   renderHome();
   show('home');
   $('resume').hidden = !current;

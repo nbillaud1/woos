@@ -19,15 +19,20 @@
       <h1 class="logo" aria-label="wOOs"><span>w</span><span>O</span><span>O</span><span>s</span></h1>
       <p class="tag" data-i="tag"></p>
     </div>
+    <div class="card resume" id="roomMsg" role="alert" hidden></div>
     <div class="card resume" id="resume" hidden>
       <p data-i="resumeAsk"></p>
       <div class="row"><button class="btn red" id="resYes" type="button" data-i="resume"></button><button class="btn ghost" id="resNo" type="button" data-i="newGame"></button></div>
     </div>
     <div class="grid2">
       <div class="card pcard"><button class="gear" id="gearBtn" type="button" aria-expanded="false" aria-controls="setCard" data-ia="settings"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19.38 10.19 L22.09 10.48 L22.09 13.52 L19.38 13.81 L18.50 15.94 L20.21 18.05 L18.05 20.21 L15.94 18.50 L13.81 19.38 L13.52 22.09 L10.48 22.09 L10.19 19.38 L8.06 18.50 L5.95 20.21 L3.79 18.05 L5.50 15.94 L4.62 13.81 L1.91 13.52 L1.91 10.48 L4.62 10.19 L5.50 8.06 L3.79 5.95 L5.95 3.79 L8.06 5.50 L10.19 4.62 L10.48 1.91 L13.52 1.91 L13.81 4.62 L15.94 5.50 L18.05 3.79 L20.21 5.95 L18.50 8.06Z" fill="var(--ink)" stroke="var(--ink)" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.2" fill="var(--yellow)" stroke="var(--ink)" stroke-width="1.6"/></svg><span class="glab" data-i="settings"></span></button>
-        <h2><span data-i="players"></span></h2>
-        <div class="plist" id="plist"></div>
-        <button class="btn blue small" id="addp" type="button" data-i="addPlayer"></button>
+        <div class="htabs" id="htabs" role="tablist" data-ia="modeLabel"><button class="htab" type="button" role="tab" id="tabP" data-htab="players" aria-controls="playersPanel" data-i="players"></button><button class="htab" type="button" role="tab" id="tabR" data-htab="room" aria-controls="roomPanel" data-i="roomTab"></button></div>
+        <div class="pbody">
+          <div id="playersPanel" role="tabpanel" aria-labelledby="tabP"><div class="plist" id="plist"></div>
+            <button class="btn blue small" id="addp" type="button" data-i="addPlayer"></button></div>
+          <div id="roomPanel" role="tabpanel" aria-labelledby="tabR" hidden><p class="hint" data-i="roomIntro"></p>
+            <div class="roombtns"><button class="btn blue" id="roomCreate" type="button" data-i="createRoom"></button><button class="btn ghost" id="roomJoin" type="button" data-i="joinRoom"></button></div></div>
+        </div>
       </div>
       <div class="card settings" id="setCard" hidden><button class="x setx" id="setClose" type="button" data-ia="closeSettings"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6 18 18M18 6 6 18" stroke="var(--ink)" stroke-width="3.5" stroke-linecap="round"/></svg></button>
         <h2><span data-i="settings"></span></h2>
@@ -54,6 +59,34 @@
     <div class="cta"><button class="btn blue xl" id="play" type="button" data-i="play"></button><p class="recap" id="recap"></p>
       <div class="row links"><button class="btn ghost small" id="toEditor" type="button" data-i="myLists"></button><button class="btn ghost small" id="toHistory" type="button" data-i="historyTitle"></button></div></div>
     </div>
+  </div>
+</section>
+
+<section class="screen" id="join">
+  <div class="edit">
+    <div class="top"><button class="btn red small" id="joinBack" type="button" data-i="back"></button><h2 data-i="joinTitle"></h2></div>
+    <form class="card edform" id="joinForm" autocomplete="off">
+      <label class="lab" for="joinCode" data-i="codeLabel"></label><input type="text" id="joinCode" class="codein" maxlength="4" autocapitalize="characters" spellcheck="false" inputmode="text">
+      <label class="lab" for="joinName" data-i="yourName"></label><input type="text" id="joinName" maxlength="20">
+      <button class="btn blue" id="joinGo" type="submit" data-i="enterRoom"></button>
+      <p class="hint" data-i="joinHint"></p>
+    </form>
+    <div class="card resume" id="joinErr" role="alert" hidden><b id="joinErrT"></b><br><span id="joinErrD"></span></div>
+  </div>
+</section>
+
+<section class="screen" id="lobby">
+  <div class="edit">
+    <div class="top"><button class="btn red small" id="lobLeave" type="button"></button><span class="pill" id="lobWho"></span></div>
+    <div class="card"><h2 data-i="roomCode"></h2><div class="roomcode" id="lobCode" tabindex="-1"></div>
+      <div id="lobHost"><button class="btn ghost small" id="lobCopy" type="button" data-i="copyLink"></button> <span class="hint" id="lobCopied" role="status"></span></div>
+      <p class="hint" id="lobWait"></p></div>
+    <div class="card pcard2" style="background:var(--blue-pale)" aria-live="polite"><h2 id="lobCount"></h2><ul class="plist lobmem" id="lobMembers"></ul><p class="hint" id="lobNeed" data-i="needTwo" hidden></p></div>
+    <div class="card" id="lobRecapCard" style="background:var(--yellow-pale)"><h2><span data-i="settings"></span></h2><div class="recap lrecap" id="lobRecap"></div>
+      <div id="lobGuest"><p class="hint" data-i="onlyHost"></p></div>
+      <div id="lobSetBox"><button class="btn yellow small" id="lobMod" type="button" data-i="modify"></button></div></div>
+    <div id="lobSet"></div>
+    <button class="btn blue" id="lobGo" type="button" data-i="launch"></button>
   </div>
 </section>
 

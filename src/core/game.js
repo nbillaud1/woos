@@ -24,6 +24,9 @@ const award = (s, how, now) => ({
   phase: 'shown', pending: null, flash: null, deadline: null, until: now + SHOWN_MS,
 });
 
+// Joueur suivant qui n'est pas parti (salon en ligne : `out`) ; sans départ, c'est simplement (i + 1) % n.
+const nextIn = (s, i) => { let k = i; do k = (k + 1) % s.players.length; while (s.players[k].out); return k; };
+
 export function step(s, a) {
   switch (a.type) {
     case 'START':
@@ -54,7 +57,7 @@ export function step(s, a) {
       if (s.phase === 'turn' && s.deadline !== null && a.now >= s.deadline)
         return { ...s, phase: 'roundOver', deadline: null, remainingMs: 0, endReason: 'time' };
       if (s.phase === 'shown' && a.now >= s.until)
-        return { ...s, phase: 'turn', current: (s.current + 1) % s.players.length, result: null, until: null,
+        return { ...s, phase: 'turn', current: nextIn(s, s.current), result: null, until: null,
           deadline: a.now + (s.turnMs ?? TURN_MS), remainingMs: s.turnMs ?? TURN_MS };
       return s;
     case 'PAUSE':
@@ -63,10 +66,18 @@ export function step(s, a) {
     case 'RESUME':
       if (s.phase !== 'turn' || s.deadline !== null) return s;
       return { ...s, deadline: a.now + s.remainingMs };
+    case 'LEAVE': { // joueur en ligne parti : sorti de la rotation, score gardé ; seul restant → fin ; son tour en cours s'arrête
+      if (!s.players[a.index] || s.players[a.index].out) return s;
+      const players = s.players.map((p, i) => (i === a.index ? { ...p, out: true } : p));
+      if (players.filter((p) => !p.out).length < 2) return { ...s, players, phase: 'over', pending: null, deadline: null };
+      if (a.index === s.current && ['turn', 'checking', 'judge'].includes(s.phase))
+        return { ...s, players, phase: 'roundOver', pending: null, deadline: null, remainingMs: 0, endReason: 'left' };
+      return { ...s, players };
+    }
     case 'NEXT': {
       if (s.phase !== 'roundOver') return s;
       if (s.round >= s.rounds) return { ...s, phase: 'over' };
-      const starter = (s.starter + 1) % s.players.length;
+      const starter = nextIn(s, s.starter);
       return { ...s, phase: 'turn', round: s.round + 1, starter, current: starter, word: s.words[s.round],
         cited: [], pending: null, result: null, flash: null, endReason: null,
         deadline: a.now + (s.turnMs ?? TURN_MS), remainingMs: s.turnMs ?? TURN_MS };
