@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>wOOs — salons en ligne</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--cream:#FFF6E9;--yellow:#FFC93C;--red:#FF5A5F;--blue:#2D7FF9;--ink:#1B1B2F;--red-pale:#FFE4E5;--yellow-pale:#FFF1C2;--blue-pale:#DDEBFF;--blue-deep:#1D6AE5}
+*{box-sizing:border-box}
+body{margin:0;padding:16px;background:var(--cream);font-family:Fredoka,system-ui,sans-serif;color:var(--ink)}
+h1{font-family:'Baloo 2';font-size:1.6em;margin:.1em 0}
+.lead{margin:0 0 1.2em;opacity:.8;max-width:60em}
+.flow{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:22px;align-items:start}
+.step>h2{font-size:1em;margin:0 0 .5em;display:flex;gap:.5em;align-items:center}
+.step>h2 i{font-style:normal;background:var(--ink);color:#fff;border-radius:50%;width:1.6em;height:1.6em;display:grid;place-items:center;font-size:.85em}
+.phone{background:var(--cream);border:4px solid var(--ink);border-radius:26px;box-shadow:0 6px 0 var(--ink);padding:14px;min-height:520px;display:flex;flex-direction:column;gap:12px;position:relative;overflow:hidden}
+.logo{display:flex;gap:5px;justify-content:center;margin:4px 0}
+.logo b{width:38px;height:38px;border-radius:9px;display:grid;place-items:center;color:#fff;font-family:'Baloo 2';font-size:1.4em;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+.card{background:#fff;border:4px solid var(--ink);border-radius:18px;box-shadow:0 5px 0 var(--ink);padding:12px}
+.card h3{margin:0 0 .5em;font-size:1.1em}
+.pale-blue{background:var(--blue-pale)}.pale-yellow{background:var(--yellow-pale)}.pale-red{background:var(--red-pale)}
+.btn{display:block;width:100%;font:inherit;font-weight:700;border:4px solid var(--ink);border-radius:999px;padding:.55em 1em;box-shadow:0 4px 0 var(--ink);cursor:pointer;text-align:center;min-height:48px}
+.btn.blue{background:var(--blue-deep);color:#fff}.btn.red{background:var(--red);color:#fff}.btn.ghost{background:#fff;color:var(--ink)}.btn.yellow{background:var(--yellow);color:var(--ink)}
+.btn.small{display:inline-block;width:auto;min-height:40px;padding:.3em .9em}
+.row{display:flex;gap:8px;align-items:center}
+.lab{font-weight:700;font-size:.9em;margin-bottom:.3em}
+input{font:inherit;width:100%;border:4px solid var(--ink);border-radius:999px;padding:.45em .9em;background:#FFF8EE;min-height:48px}
+.code-in{font-family:'Baloo 2';font-size:1.8em;letter-spacing:.35em;text-align:center;text-transform:uppercase}
+.code{font-family:'Baloo 2';font-size:2.4em;letter-spacing:.25em;text-align:center;background:#fff;border:4px dashed var(--ink);border-radius:16px;padding:.1em 0;margin:.2em 0}
+.av{width:34px;height:34px;border-radius:50%;border:3px solid var(--ink);display:grid;place-items:center;color:#fff;font-weight:700;flex:none}
+.plist{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.plist li{display:flex;align-items:center;gap:8px;background:#fff;border:3px solid var(--ink);border-radius:999px;padding:3px 10px 3px 3px;font-weight:600}
+.plist li em{margin-left:auto;font-style:normal;font-size:.8em;background:var(--yellow);border:2px solid var(--ink);border-radius:999px;padding:0 .5em}
+.plist li.wait{opacity:.5;border-style:dashed}
+.recap{text-align:center;font-weight:600;font-size:.9em;opacity:.8}
+.hint{font-size:.85em;opacity:.75;text-align:center;margin:0}
+.or{text-align:center;font-weight:700;opacity:.6}
+.hud{display:flex;justify-content:space-between;align-items:center}
+.badge{background:var(--ink);color:var(--yellow);border-radius:999px;padding:.2em .8em;font-weight:700;font-size:.9em}
+.word{display:flex;gap:5px;justify-content:center;margin:8px 0}
+.word b{width:40px;height:40px;border-radius:9px;display:grid;place-items:center;color:#fff;font-family:'Baloo 2';font-size:1.4em;background:var(--pc);box-shadow:0 4px 0 rgba(0,0,0,.25)}
+.turn{background:var(--pcp);border:4px solid var(--pcd);border-radius:18px;padding:10px;color:var(--pcd)}
+.turn .who{display:flex;gap:8px;align-items:center;font-weight:700;margin-bottom:8px}
+.bar{height:16px;border:3px solid var(--pcd);border-radius:999px;background:#fff;overflow:hidden;margin-bottom:8px}.bar i{display:block;height:100%;width:60%;background:var(--yellow)}
+.turn input{border-color:var(--pc)}
+.turn input:disabled{background:#f3f0ea;color:#888;border-style:dashed}
+.turn .btn.go{background:var(--pc);color:#fff;border-color:var(--pcd)}
+.turn .btn:disabled{opacity:.45}
+.verdict{background:#fff;border:3px solid var(--ink);border-radius:14px;padding:8px;font-size:.9em}
+.verdict .row{margin-top:6px}
+.note{position:absolute;right:10px;top:10px;font-size:.75em;font-weight:700;background:var(--ink);color:#fff;border-radius:999px;padding:.15em .6em}
+.scores{font-size:.9em}
+.scores li{display:flex;gap:6px;align-items:center;padding:2px 0}.scores li b{margin-left:auto}
+.conn{width:9px;height:9px;border-radius:50%;background:#2bb673;display:inline-block;margin-right:4px}
+</style>
+</head>
+<body>
+<h1>Salons en ligne — maquette</h1>
+<p class="lead">Parcours d'une partie en ligne, écran par écran (format téléphone ; sur PC les mêmes cartes s'élargissent comme l'accueil actuel). Couleurs et boutons suivent la charte : bleu = lancer/ajouter, rouge = annuler/quitter, jaune = réglages.</p>
+
+<div class="flow">
+
+<section class="step"><h2><i>1</i>Accueil : nouveau bloc « En ligne »</h2>
+<div class="phone">
+  <div class="logo"><b style="background:var(--red)">w</b><b style="background:var(--yellow)">O</b><b style="background:var(--blue)">O</b><b style="background:var(--red)">s</b></div>
+  <div class="card pale-blue"><h3>Joueurs</h3><ul class="plist"><li><span class="av" style="background:#FF5A5F">N</span>nat</li><li><span class="av" style="background:#1D6AE5">L</span>Léa</li></ul></div>
+  <button class="btn blue">Jouer sur cet écran</button>
+  <div class="card"><h3>En ligne</h3>
+    <p class="hint" style="text-align:left;margin-bottom:8px">Chacun joue sur son appareil, où qu'il soit.</p>
+    <div style="display:grid;gap:8px"><button class="btn blue">Créer un salon</button><button class="btn ghost">Rejoindre avec un code</button></div>
+  </div>
+</div></section>
+
+<section class="step"><h2><i>2</i>Rejoindre : code + nom</h2>
+<div class="phone">
+  <div class="hud"><button class="btn red small">‹ Retour</button><span></span></div>
+  <div class="card"><h3>Rejoindre un salon</h3>
+    <div class="lab">Code du salon</div><input class="code-in" value="KZPQ" maxlength="4">
+    <div class="lab" style="margin-top:10px">Ton nom</div><input value="Léa">
+  </div>
+  <button class="btn blue">Entrer dans le salon</button>
+  <p class="hint">Le code est donné par la personne qui a créé le salon.</p>
+  <div class="card pale-red" style="margin-top:auto"><b>Salon introuvable</b><br><span style="font-size:.9em">Vérifie le code, ou demande-le à nouveau. (message d'erreur, affiché seulement si besoin)</span></div>
+</div></section>
+
+<section class="step"><h2><i>3</i>Salle d'attente — créateur</h2>
+<div class="phone">
+  <div class="hud"><button class="btn red small">Fermer le salon</button><span class="note">créateur</span></div>
+  <div class="card"><h3>Code du salon</h3><div class="code">KZPQ</div>
+    <div class="row" style="justify-content:center"><button class="btn ghost small">Copier le lien</button></div></div>
+  <div class="card pale-blue"><h3>Joueurs (3)</h3><ul class="plist">
+    <li><span class="av" style="background:#FF5A5F">N</span>nat<em>créateur</em></li>
+    <li><span class="av" style="background:#1D6AE5">L</span><span class="conn"></span>Léa</li>
+    <li><span class="av" style="background:#f0a500">S</span><span class="conn"></span>Sam</li>
+    <li class="wait"><span class="av" style="background:#bbb">?</span>en attente…</li></ul></div>
+  <div class="card pale-yellow"><h3>Réglages</h3><div class="recap" style="text-align:left">Champ lexical · Amour · FR · 30 s · 20 tours</div><div style="margin-top:8px"><button class="btn yellow small">Modifier</button></div></div>
+  <button class="btn blue">Lancer la partie</button>
+</div></section>
+
+<section class="step"><h2><i>4</i>Salle d'attente — invité</h2>
+<div class="phone">
+  <div class="hud"><button class="btn red small">Quitter</button><span class="note">invitée</span></div>
+  <div class="card"><h3>Salon <span style="font-family:'Baloo 2';letter-spacing:.15em">KZPQ</span></h3>
+  <p class="hint" style="text-align:left">Tu es dans le salon. En attente du lancement par nat…</p></div>
+  <div class="card pale-blue"><h3>Joueurs (3)</h3><ul class="plist">
+    <li><span class="av" style="background:#FF5A5F">N</span>nat<em>créateur</em></li>
+    <li><span class="av" style="background:#1D6AE5">L</span>Léa (toi)</li>
+    <li><span class="av" style="background:#f0a500">S</span>Sam</li></ul></div>
+  <div class="card"><h3>Réglages</h3><div class="recap" style="text-align:left">Champ lexical · Amour · FR · 30 s · 20 tours</div><p class="hint" style="text-align:left;margin-top:6px">Seul le créateur peut les changer.</p></div>
+</div></section>
+
+<section class="step"><h2><i>5</i>En partie — ce n'est pas ton tour</h2>
+<div class="phone" style="--pc:#FF5A5F;--pcp:#FFE4E5;--pcd:#7f2d2f">
+  <div class="hud"><span class="badge">Tour 3/20</span><button class="btn red small">Quitter</button></div>
+  <div class="word"><b>N</b><b>U</b><b>I</b><b>T</b></div>
+  <div class="turn"><div class="who"><span class="av" style="background:#FF5A5F">N</span>Au tour de nat</div>
+    <div class="bar"><i></i></div>
+    <input disabled value="nat écrit…">
+    <button class="btn go" style="margin-top:8px" disabled>Soumettre</button></div>
+  <p class="hint">Tu vois la partie en direct ; le champ s'active quand c'est ton tour.</p>
+  <div class="card scores"><h3>Scores</h3><ul class="plist" style="gap:2px">
+    <li style="border:0;background:none"><span class="av" style="background:#FF5A5F">N</span>nat<b>2</b></li>
+    <li style="border:0;background:none"><span class="av" style="background:#1D6AE5">L</span>Léa (toi)<b>3</b></li>
+    <li style="border:0;background:none"><span class="av" style="background:#f0a500">S</span>Sam<b>1</b></li></ul></div>
+</div></section>
+
+<section class="step"><h2><i>6</i>En partie — c'est ton tour</h2>
+<div class="phone" style="--pc:#1D6AE5;--pcp:#DDEBFF;--pcd:#0f3573">
+  <div class="hud"><span class="badge">Tour 3/20</span><button class="btn red small">Quitter</button></div>
+  <div class="word"><b>N</b><b>U</b><b>I</b><b>T</b></div>
+  <div class="turn"><div class="who"><span class="av" style="background:#1D6AE5">L</span>Léa, à toi de jouer !</div>
+    <div class="bar"><i style="width:80%"></i></div>
+    <input value="Nuit de folie">
+    <button class="btn go" style="margin-top:8px">Soumettre</button></div>
+  <p class="hint">Même écran qu'aujourd'hui (suggestions, vérification), sur ton appareil.</p>
+</div></section>
+
+<section class="step"><h2><i>7</i>Paroles introuvables — le créateur tranche</h2>
+<div class="phone" style="--pc:#f0a500;--pcp:#FDEFCC;--pcd:#785200">
+  <div class="hud"><span class="badge">Tour 3/20</span><span class="note">créateur</span></div>
+  <div class="word"><b>N</b><b>U</b><b>I</b><b>T</b></div>
+  <div class="turn"><div class="who"><span class="av" style="background:#f0a500">S</span>Sam a proposé</div>
+    <div class="verdict"><b>« Les nuits d'une princesse »</b><br>Paroles introuvables : à toi de trancher.
+      <div class="row"><button class="btn blue small">Accepter</button><button class="btn red small">Refuser</button></div></div></div>
+  <p class="hint">Les autres voient « nat tranche… » à la place des boutons.</p>
+</div></section>
+
+<section class="step"><h2><i>8</i>Fin de partie</h2>
+<div class="phone">
+  <div class="card" style="text-align:center"><h3>Podium</h3>
+    <div style="font-family:'Baloo 2';font-size:1.3em">1. Léa · 2. nat · 3. Sam</div></div>
+  <button class="btn blue">Rejouer dans le salon</button>
+  <p class="hint">Seul le créateur relance ; les autres restent dans le salon.</p>
+  <button class="btn red">Quitter le salon</button>
+  <div class="card pale-red" style="margin-top:auto"><b>nat a quitté le salon</b><br><span style="font-size:.9em">La partie est terminée. (si le créateur part en cours de partie)</span></div>
+</div></section>
+
+</div>
+</body>
+</html>
