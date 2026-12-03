@@ -21,22 +21,22 @@
     </div>
     <div class="card resume" id="resume" hidden>
       <p data-i="resumeAsk"></p>
-      <div class="row"><button class="btn red" id="resYes" type="button" data-i="resume"></button><button class="btn ghost" id="resNo" type="button" data-i="newGame"></button></div>
+      <div class="row"><button class="btn blue" id="resYes" type="button" data-i="resume"></button><button class="btn red" id="resNo" type="button" data-i="newGame"></button></div>
     </div>
     <div class="grid2">
-      <div class="card pcard"><button class="gear" id="gearBtn" type="button" aria-expanded="false" aria-controls="setCard" data-ia="settings"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19.38 10.19 L22.09 10.48 L22.09 13.52 L19.38 13.81 L18.50 15.94 L20.21 18.05 L18.05 20.21 L15.94 18.50 L13.81 19.38 L13.52 22.09 L10.48 22.09 L10.19 19.38 L8.06 18.50 L5.95 20.21 L3.79 18.05 L5.50 15.94 L4.62 13.81 L1.91 13.52 L1.91 10.48 L4.62 10.19 L5.50 8.06 L3.79 5.95 L5.95 3.79 L8.06 5.50 L10.19 4.62 L10.48 1.91 L13.52 1.91 L13.81 4.62 L15.94 5.50 L18.05 3.79 L20.21 5.95 L18.50 8.06Z" fill="var(--blue)" stroke="var(--ink)" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.2" fill="#fff" stroke="var(--ink)" stroke-width="1.6"/></svg><span class="glab" data-i="settings"></span></button>
-        <h2><span class="dot" style="background:var(--red)"></span><span data-i="players"></span></h2>
+      <div class="card pcard"><button class="gear" id="gearBtn" type="button" aria-expanded="false" aria-controls="setCard" data-ia="settings"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19.38 10.19 L22.09 10.48 L22.09 13.52 L19.38 13.81 L18.50 15.94 L20.21 18.05 L18.05 20.21 L15.94 18.50 L13.81 19.38 L13.52 22.09 L10.48 22.09 L10.19 19.38 L8.06 18.50 L5.95 20.21 L3.79 18.05 L5.50 15.94 L4.62 13.81 L1.91 13.52 L1.91 10.48 L4.62 10.19 L5.50 8.06 L3.79 5.95 L5.95 3.79 L8.06 5.50 L10.19 4.62 L10.48 1.91 L13.52 1.91 L13.81 4.62 L15.94 5.50 L18.05 3.79 L20.21 5.95 L18.50 8.06Z" fill="var(--ink)" stroke="var(--ink)" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.2" fill="var(--yellow)" stroke="var(--ink)" stroke-width="1.6"/></svg><span class="glab" data-i="settings"></span></button>
+        <h2><span data-i="players"></span></h2>
         <div class="plist" id="plist"></div>
         <button class="btn blue small" id="addp" type="button" data-i="addPlayer"></button>
       </div>
-      <div class="card settings" id="setCard" hidden><button class="x setx" id="setClose" type="button" data-ia="closeSettings"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6 18 18M18 6 6 18" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></svg></button>
-        <h2><span class="dot" style="background:var(--blue)"></span><span data-i="settings"></span></h2>
+      <div class="card settings" id="setCard" hidden><button class="x setx" id="setClose" type="button" data-ia="closeSettings"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6 18 18M18 6 6 18" stroke="var(--ink)" stroke-width="3.5" stroke-linecap="round"/></svg></button>
+        <h2><span data-i="settings"></span></h2>
         <div><span class="lab" data-i="source"></span>
           <div class="chips" id="src"><button class="chip" type="button" data-src="random" data-i="srcRandom"></button><button class="chip" type="button" data-src="field" data-i="srcField"></button><button class="chip" type="button" data-src="list" data-i="srcList"></button><button class="chip" type="button" data-src="theme" data-i="srcTheme"></button></div></div>
         <div id="fieldBox" hidden><span class="lab" data-i="field"></span><div class="chips" id="fields"></div></div>
         <div id="listBox" hidden><span class="lab" data-i="listLabel"></span><div class="chips" id="lists"></div></div>
         <div id="themeBox" hidden><label class="lab" for="themeIn" data-i="themeLabel"></label>
-          <div class="row themerow"><input type="text" id="themeIn" maxlength="40" data-ip="themeHint" autocomplete="off"><button class="btn blue small" id="themeGo" type="button" data-i="themeGo"></button></div>
+          <div class="row themerow"><input type="text" id="themeIn" maxlength="40" data-ip="themeHint" autocomplete="off"><button class="btn yellow small" id="themeGo" type="button" data-i="themeGo"></button></div>
           <div class="lab" id="themeMsg" role="status"></div><div class="chips" id="themeWords"></div></div>
         <div id="wlBox"><span class="lab" data-i="wordLang"></span>
           <div class="chips" id="wlang"><button class="chip" type="button" data-wl="fr">FR</button><button class="chip" type="button" data-wl="en">EN</button><button class="chip" type="button" data-wl="es">ES</button></div></div>
@@ -44,12 +44,12 @@
           <div class="knob"><span class="lab" id="turnLab" data-i="turnTime"></span>
             <div class="stepper" role="group" aria-labelledby="turnLab"><button type="button" class="stp" id="turnDown" data-ia="lessTime"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><output id="turnOut" aria-live="polite">30 s</output><button type="button" class="stp" id="turnUp" data-ia="moreTime"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>
           <div class="knob"><span class="lab" id="roundsLab" data-i="roundsLabel"></span>
-            <div class="stepper" role="group" aria-labelledby="roundsLab"><button type="button" class="stp blue" id="roundsDown" data-ia="lessRounds"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><output id="roundsOut" aria-live="polite">20</output><button type="button" class="stp blue" id="roundsUp" data-ia="moreRounds"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>
+            <div class="stepper" role="group" aria-labelledby="roundsLab"><button type="button" class="stp" id="roundsDown" data-ia="lessRounds"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><output id="roundsOut" aria-live="polite">20</output><button type="button" class="stp" id="roundsUp" data-ia="moreRounds"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>
         </div>
         <div id="shortMsg" class="lab" role="alert" hidden></div>
-        <button class="btn blue small" id="playN" type="button" hidden></button>
+        <button class="btn yellow small" id="playN" type="button" hidden></button>
       </div>
-    <div class="cta"><button class="btn red xl" id="play" type="button" data-i="play"></button><p class="recap" id="recap"></p>
+    <div class="cta"><button class="btn blue xl" id="play" type="button" data-i="play"></button><p class="recap" id="recap"></p>
       <div class="row links"><button class="btn ghost small" id="toEditor" type="button" data-i="myLists"></button><button class="btn ghost small" id="toHistory" type="button" data-i="historyTitle"></button></div></div>
     </div>
   </div>
@@ -57,7 +57,7 @@
 
 <section class="screen" id="editor">
   <div class="edit">
-    <div class="top"><button class="btn ghost small" id="edBack" type="button" data-i="back"></button><h2 data-i="myLists"></h2></div>
+    <div class="top"><button class="btn red small" id="edBack" type="button" data-i="back"></button><h2 data-i="myLists"></h2></div>
     <div class="card"><div class="chips" id="edLists"></div><p><button class="btn blue small" id="edNew" type="button" data-i="newList"></button></p></div>
     <form class="card edform" id="edForm" autocomplete="off" hidden>
       <label class="lab" for="edName" data-i="listName"></label><input type="text" id="edName" maxlength="30">
@@ -66,30 +66,30 @@
       <label class="lab" for="edWords" data-i="listWords"></label><textarea id="edWords" rows="9"></textarea>
       <p id="edCount" class="hint"></p>
       <ul class="err" id="edErr" role="status"></ul>
-      <div class="row"><button class="btn red" type="submit" data-i="save"></button><button class="btn ghost" id="edDel" type="button" data-i="delete"></button></div>
+      <div class="row"><button class="btn blue" type="submit" data-i="save"></button><button class="btn red" id="edDel" type="button" data-i="delete"></button></div>
     </form>
   </div>
 </section>
 
 <section class="screen" id="history">
   <div class="edit">
-    <div class="top"><button class="btn ghost small" id="hiBack" type="button" data-i="back"></button><h2 data-i="historyTitle"></h2></div>
+    <div class="top"><button class="btn red small" id="hiBack" type="button" data-i="back"></button><h2 data-i="historyTitle"></h2></div>
     <div class="card"><ul class="hlist" id="hiList"></ul></div>
-    <div class="row"><button class="btn ghost" id="hiClear" type="button" data-i="clearHistory"></button></div>
+    <div class="row"><button class="btn red" id="hiClear" type="button" data-i="clearHistory"></button></div>
   </div>
 </section>
 
 <section class="screen" id="game">
   <div class="game">
     <div class="main">
-      <div class="hud"><span class="pill" id="round"></span><span class="row" style="gap:.5em"><button class="btn ghost small" id="sndG" type="button" aria-pressed="false"></button><button class="btn ghost small" id="quit" type="button" data-i="quit"></button></span></div>
+      <div class="hud"><span class="pill" id="round"></span><span class="row" style="gap:.5em"><button class="btn ghost small" id="sndG" type="button" aria-pressed="false"></button><button class="btn red small" id="quit" type="button" data-i="quit"></button></span></div>
       <div class="slot" id="slot" role="img"></div>
       <div class="card turn" id="turnCard">
         <div class="who"><span class="avatar" id="avatar"></span><span id="who"></span></div>
         <div class="timer"><div class="bar" id="bar" role="progressbar" aria-valuemin="0" aria-valuemax="30"><i id="fill"></i></div><div class="sec" id="sec"></div></div>
         <form class="answer" id="form" autocomplete="off">
           <div class="combo"><input type="text" id="song" data-ip="song" data-ia="songLabel" maxlength="120"><ul id="sugList" class="sugs" data-ia="sugLabel" hidden></ul></div>
-          <button class="btn blue" id="submit" type="submit" data-i="submit"></button>
+          <button class="btn" id="submit" type="submit" data-i="submit"></button>
           <span class="spin" id="spin" hidden></span>
         </form>
         <div class="msg" id="msg" role="status" aria-live="polite"></div>
@@ -104,12 +104,12 @@
         <p id="overWord"></p>
         <p class="sug" id="overSug" hidden><span class="spin" id="overSpin"></span><span id="overSugT"></span></p>
         <div class="res" id="overRes" hidden><div class="rt" id="oTitle"></div><div class="rl" id="oLine"></div></div>
-        <button class="btn red" id="next" type="button"></button>
+        <button class="btn blue" id="next" type="button"></button>
       </div>
     </div>
     <aside class="side">
-      <div class="card" id="scoresCard"><h2><span class="dot" style="background:var(--yellow)"></span><span data-i="scores"></span></h2><ul class="score" id="scores"></ul></div>
-      <div class="card" id="titlesCard"><h2><span class="dot" style="background:var(--blue)"></span><span data-i="cited"></span></h2><ul class="titles" id="titles"></ul></div>
+      <div class="card" id="scoresCard"><h2><span data-i="scores"></span></h2><ul class="score" id="scores"></ul></div>
+      <div class="card" id="titlesCard"><h2><span data-i="cited"></span></h2><ul class="titles" id="titles"></ul></div>
     </aside>
   </div>
 </section>
@@ -118,9 +118,9 @@
   <div class="end">
     <div class="crown" id="crown"></div>
     <div class="podium" id="podium"></div>
-    <div class="card" id="rankCard"><h2><span class="dot" style="background:var(--yellow)"></span><span data-i="ranking"></span></h2><ul class="score" id="rank"></ul></div>
-    <div class="card"><h2><span class="dot" style="background:var(--red)"></span><span data-i="history"></span></h2><div class="hist" id="hist"></div></div>
-    <div class="row" style="justify-content:center;flex-wrap:wrap"><button class="btn" id="again" type="button" data-i="again"></button><button class="btn ghost" id="menu" type="button" data-i="menu"></button></div>
+    <div class="card" id="rankCard"><h2><span data-i="ranking"></span></h2><ul class="score" id="rank"></ul></div>
+    <div class="card"><h2><span data-i="history"></span></h2><div class="hist" id="hist"></div></div>
+    <div class="row" style="justify-content:center;flex-wrap:wrap"><button class="btn blue" id="again" type="button" data-i="again"></button><button class="btn red" id="menu" type="button" data-i="menu"></button></div>
   </div>
 </section>
 <script type="module" src="/src/main.js"></script>

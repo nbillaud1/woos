@@ -10,7 +10,8 @@ import { t, setLang, getLang, applyI18n } from '../i18n/index.js';
 import { createAudio, createTicker } from '../audio/index.js';
 import { fetchTheme } from '../words/theme.js';
 import { createStore, soundOr, turnSecOr, roundsOr, stepRounds, themeOr, themeWordsOr, shortInfo, validSettings, validLists, validCurrent, addHistory, snapshotGame } from '../store/storage.js';
-import { $, el, avatar, trophy } from './dom.js';
+import { $, el, avatar, trophy, COLORS } from './dom.js';
+import { pale, inkOn } from '../core/color.js';
 import { initEditor } from './editor.js';
 import { initHistory } from './history.js';
 import { initCombo } from './combo.js';
@@ -76,7 +77,7 @@ export function initApp({ stage, debug = false, forcedWord = null }) {
   function show(id) {
     document.querySelectorAll('.screen').forEach((e) => e.classList.toggle('on', e.id === id));
     $('hero').classList.toggle('three', stage.hasFont());
-    if (id === 'home') { stage.setSlot($('hslot')); stage.setWord('wOOs', true); }
+    if (id === 'home') { stage.setTint(''); stage.setSlot($('hslot')); stage.setWord('wOOs', true); }
     else if (id === 'game') stage.setSlot($('slot'));
     else stage.setWord('');
     audio.music(id !== 'end'); // fanfare seule sur l'écran de fin
@@ -184,6 +185,9 @@ export function initApp({ stage, debug = false, forcedWord = null }) {
 
   function renderGame(s, p) {
     if (s.phase === 'over') { suggester.cancel(); sugKey = ''; renderEnd(s); if (p?.phase !== 'over') audio.play('fanfare'); return; }
+    const pc = COLORS[s.current % 8], tc = $('turnCard').style; // couleur du joueur : mot 3D, zone de réponse, champ, bouton
+    tc.setProperty('--pc', pc); tc.setProperty('--pc-pale', pale(pc)); tc.setProperty('--pc-ink', inkOn(pc));
+    stage.setTint(pc);
     if (!p || p.round !== s.round || p.word !== s.word) {
       stage.setWord(s.word);
       $('slot').setAttribute('aria-label', s.word);

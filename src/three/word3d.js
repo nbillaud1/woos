@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { TextGeometry } from 'three/addons/geometries/TextGeometry.js';
 import { Font } from 'three/addons/loaders/FontLoader.js';
+import { inkOn } from '../core/color.js';
 import latinUrl from '@fontsource/fredoka/files/fredoka-latin-700-normal.woff?url';
 import latinExtUrl from '@fontsource/fredoka/files/fredoka-latin-ext-700-normal.woff?url';
 
@@ -63,7 +64,7 @@ export function buildWord(text, font, keepCase = false) {
   const ink = new THREE.MeshStandardMaterial({ color: 0x1b1b2f, roughness: 0.5 });
   const white = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5 });
   const extra = [ink, white];
-  const tiles = [];
+  const tiles = [], letters = [ink, white];
   let x = -box.width / 2;
   chars.forEach((ch, i) => {
     if (ch === ' ') { x += TILE / 2 + GAP; return; }
@@ -83,7 +84,7 @@ export function buildWord(text, font, keepCase = false) {
     } else {
       const tex = canvasLetter(ch);
       const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, color: ci === 1 ? 0x1b1b2f : 0xffffff });
-      extra.push(mat, tex);
+      extra.push(mat, tex); letters.push(mat);
       const pg = new THREE.PlaneGeometry(TILE * 0.9, TILE * 0.9);
       geos.push(pg);
       const m = new THREE.Mesh(pg, mat);
@@ -97,6 +98,11 @@ export function buildWord(text, font, keepCase = false) {
   });
   return {
     group, box,
+    // Une seule couleur pour toutes les tuiles ; lettres blanches ou encre selon la clarté de la tuile.
+    tint(hex) {
+      mats.forEach((m) => m.color.set(hex));
+      letters.forEach((m) => m.color.set(inkOn(hex)));
+    },
     update(t) {
       tiles.forEach((p, i) => {
         p.position.y = Math.sin(t * 2.2 + i * 0.7) * 0.18;

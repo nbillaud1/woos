@@ -20,7 +20,7 @@ export function createStage(canvas, slotEl, { showFps = false } = {}) {
   scene.add(sun);
   const decor = createDecor(scene);
 
-  let font = null, keep = false, text = '', word = null, raf = 0, level = 0, frames = 0, t0 = 0;
+  let font = null, keep = false, tint = '', text = '', word = null, raf = 0, level = 0, frames = 0, t0 = 0;
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
   const fpsEl = showFps ? Object.assign(document.body.appendChild(document.createElement('div')), { id: 'fps' }) : null;
 
@@ -50,6 +50,7 @@ export function createStage(canvas, slotEl, { showFps = false } = {}) {
     if (word) { scene.remove(word.group); word.dispose(); word = null; }
     if (!t) return;
     word = buildWord(t, font, keep);
+    if (tint) word.tint(tint);
     scene.add(word.group);
     layout();
   }
@@ -83,7 +84,9 @@ export function createStage(canvas, slotEl, { showFps = false } = {}) {
   layout();
 
   return {
-    setWord, start, stop, hasFont: () => !!font,
+    setWord, start,
+    setTint(hex) { tint = hex || ''; if (word && tint) word.tint(tint); }, // '' = couleurs d'origine au prochain mot
+    stop, hasFont: () => !!font,
     // Le mot 3D se cale sur l'emplacement courant (titre d'accueil ou mot du jeu).
     setSlot(el) { ro.disconnect(); slotEl = el; ro.observe(el); layout(); },
     setFont(f) { font = f; if (text) setWord(text, keep); },
