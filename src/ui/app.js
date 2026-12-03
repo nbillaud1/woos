@@ -10,7 +10,7 @@ import { t, setLang, getLang, applyI18n } from '../i18n/index.js';
 import { createAudio, createTicker } from '../audio/index.js';
 import { fetchTheme } from '../words/theme.js';
 import { createStore, soundOr, turnSecOr, roundsOr, stepRounds, themeOr, themeWordsOr, shortInfo, validSettings, validLists, validCurrent, addHistory, snapshotGame } from '../store/storage.js';
-import { $, el, avatar, trophy, COLORS, crossIcon } from './dom.js';
+import { $, el, avatar, trophy, laurel, COLORS, crossIcon } from './dom.js';
 import { pale, inkOn, dark } from '../core/color.js';
 import { initEditor } from './editor.js';
 import { initHistory } from './history.js';
@@ -362,7 +362,7 @@ export function initApp({ stage, debug = false, forcedWord = null }) {
     $('crown').replaceChildren(trophy(), ' ' + t(w.length > 1 ? 'winsMany' : 'wins', { names: w.join(' & ') }));
     $('podium').replaceChildren(...podium(s.players).map((st, k) => {
       const d = el('div', null, `step p${k + 1}`), names = el('span', st.players.map((p) => p.name).join(' & '), 'pn');
-      const av = el('span', null, 'avs'); av.append(...st.players.map((p) => avatar(p.name, p.i)));
+      const av = el('span', null, 'avs'); av.append(...st.players.map((p) => (k === 0 ? laurel(avatar(p.name, p.i)) : avatar(p.name, p.i)))); // gagnant(s) : couronne de lauriers
       d.append(av, names, el('big', String(st.score))); return d;
     })); // ordre visuel 2-1-3 réglé en CSS (order), l'ordre du DOM reste 1-2-3
     $('rankCard').hidden = s.players.length <= 3;

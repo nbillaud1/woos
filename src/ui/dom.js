@@ -12,12 +12,39 @@ export function confirmButton(btn, labelKey, confirmKey, t, onConfirm) {
   return () => set(false);
 }
 // Trophée dessiné (même style que l'icône son : trait --ink épais, corps jaune), à la place de l'emoji 🏆.
-const TROPHY = [['M7 4h10v5a5 5 0 0 1-10 0z', 'body'], ['M7 6H4.5v1a3.5 3.5 0 0 0 3.5 3.5'], ['M17 6h2.5v1a3.5 3.5 0 0 1-3.5 3.5'], ['M12 14v3'], ['M8.5 21h7v-1.5a2 2 0 0 0-2-2h-3a2 2 0 0 0-2 2z', 'body']];
+// Trophée style pop : coupe jaune, anses, étoile, reflet, socle rouge à plaque (couleurs de la charte).
+const TROPHY_SVG = '<path d="M13 9H6.5v3.5A8 8 0 0 0 14 20.5M35 9h6.5v3.5A8 8 0 0 1 34 20.5" fill="none" stroke="var(--ink)" stroke-width="3.2" stroke-linecap="round"/>'
+  + '<path d="M12 5h24v11a12 12 0 0 1-24 0z" fill="var(--yellow)" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/>'
+  + '<path d="M16.5 9v7a8 8 0 0 0 3 6.2" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".75"/>'
+  + '<polygon points="24.00,10.00 25.29,13.22 28.76,13.45 26.09,15.68 26.94,19.05 24.00,17.20 21.06,19.05 21.91,15.68 19.24,13.45 22.71,13.22" fill="#fff" stroke="var(--ink)" stroke-width="1.4" stroke-linejoin="round"/>'
+  + '<path d="M21 28h6v5h-6z" fill="var(--yellow)" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/>'
+  + '<rect x="12" y="33" width="24" height="10" rx="3" fill="var(--red)" stroke="var(--ink)" stroke-width="3"/>'
+  + '<rect x="18" y="36.5" width="12" height="3.2" rx="1.2" fill="var(--yellow)"/>';
 export function trophy() {
   const ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg');
-  svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('class', 'ico trophy'); svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('focusable', 'false');
-  for (const [d, cls] of TROPHY) { const p = document.createElementNS(ns, 'path'); p.setAttribute('d', d); if (cls) p.setAttribute('class', cls); svg.append(p); }
+  svg.setAttribute('viewBox', '0 0 48 48'); svg.setAttribute('class', 'trophy'); svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('focusable', 'false');
+  svg.innerHTML = TROPHY_SVG;
   return svg;
+}
+// Couronne de lauriers (deux branches de feuilles) posée autour d'un avatar : <span class="laurel"> svg + avatar </span>.
+const LEAVES = (() => {
+  const out = [], cx = 50, cy = 52, r = 40;
+  const branch = (sx) => {
+    const p = (deg) => [cx + sx * r * Math.cos(deg * Math.PI / 180), cy + r * Math.sin(deg * Math.PI / 180)];
+    const [x0, y0] = p(100), [x1, y1] = p(235);
+    out.push(`<path d="M${x0.toFixed(1)} ${y0.toFixed(1)}A${r} ${r} 0 0 ${sx > 0 ? 1 : 0} ${x1.toFixed(1)} ${y1.toFixed(1)}" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round"/>`);
+    for (let k = 0; k < 6; k++) {
+      const deg = 112 + k * 23, [x, y] = p(deg), rot = sx * (deg + 90) + (sx > 0 ? -28 : 28 + 180);
+      out.push(`<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="9" ry="4.3" transform="rotate(${rot.toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})" fill="#2bb673" stroke="var(--ink)" stroke-width="2"/>`);
+    }
+  };
+  branch(-1); branch(1);
+  return out.join('');
+})();
+export function laurel(child) {
+  const w = el('span', null, 'laurel'), ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', '0 0 100 100'); svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('focusable', 'false');
+  svg.innerHTML = LEAVES; w.append(svg, child); return w;
 }
 // Petite croix dessinée (le caractère « × » ne se centre pas pareil selon la police).
 export function crossIcon() {
