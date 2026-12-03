@@ -1,4 +1,4 @@
-import { isCode, parseMessage, addMember, removeMember, originAllowed, makeToken, publicMembers, markAway, findByToken, comeBack, expire, nextDeadline, GRACE_MS } from './protocol.js';
+import { isCode, parseMessage, addMember, removeMember, kickMember, originAllowed, makeToken, publicMembers, markAway, findByToken, comeBack, expire, nextDeadline, GRACE_MS } from './protocol.js';
 
 export default {
   async fetch(request, env) {
@@ -67,6 +67,7 @@ export class Room {
     const msg = me && parseMessage(raw);
     if (!msg) return; // junk : ignoré
     if (msg.type === 'leave') return this.leave(ws, me);
+    if (msg.type === 'kick') return this.kick(me, Number(msg.data.id));
     if (msg.type === 'state' && me.host) {
       for (const w of this.ctx.getWebSockets()) if (w !== ws) this.send(w, { type: 'state', data: msg.data });
     } else if (msg.type === 'action' && !me.host) {
@@ -78,6 +79,15 @@ export class Room {
   webSocketClose(ws) { return this.drop(ws); }
   webSocketError(ws) { return this.drop(ws); }
   alarm() { return this.sweep(); }
+
+  // Invité retiré par l'hôte : prévenu (`kicked`), déconnecté, son token ne vaut plus rien.
+  async kick(me, id) {
+    const next = kickMember(await this.load(), me.id, id);
+    if (!next) return;
+    for (const w of this.ctx.getWebSockets()) if (w.deserializeAttachment()?.id === id) { w.serializeAttachment(null); this.send(w, { type: 'kicked' }); try { w.close(1000, 'kicked'); } catch { /* déjà fermé */ } }
+    await this.save(next);
+    this.announce(next);
+  }
 
   // Départ volontaire : retrait immédiat (celui de l'hôte ferme le salon).
   async leave(ws, me) {

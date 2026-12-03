@@ -1,7 +1,7 @@
 export default {
   tag: 'One word. One song. Thirty seconds!',
   players: 'Players', addPlayer: 'Add a player', newPlayer: 'New player…', removePlayer: 'Remove {name}', playerN: 'Player {n}',
-  settings: 'Settings', closeSettings: 'Close settings', closeJoin: 'Close', source: 'Word source', srcRandom: 'Random', srcField: 'Word field', field: 'Field',
+  settings: 'Settings', closeSettings: 'Close settings', kickWho: 'Remove {name} from the room', kickAsk: 'Remove {name} from the room?', kickYes: 'Remove', cancel: 'Cancel', kicked: '{name} removed you from the room.', roomNameLabel: 'Your name', closeJoin: 'Close', source: 'Word source', srcRandom: 'Random', srcField: 'Word field', field: 'Field',
   wordLang: 'Word language', turnTime: 'Time per player', lessTime: '5 seconds less', moreTime: '5 seconds more', roundsLabel: 'Rounds', nSec: '{n} s', nRounds: '{n} rounds', tooShort: 'This source has only {have} words: {n} are needed for {n} rounds. Pick fewer rounds or another source.', play: 'Play!',
   round: 'Round {n}/{max}', turnOf: '{name}, your turn', turnOther: "{name}'s turn", song: 'Song title…', songLabel: 'Title', sugLabel: 'Song suggestions', submit: 'Submit',
   checking: 'Checking the lyrics…', absent: 'The word “{word}” is not in the lyrics. Try again!',

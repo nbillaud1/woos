@@ -1,7 +1,7 @@
 import { connect, validSession, ssSave, ssLoad, ssClear, SESSION_KEY, HOSTGAME_KEY, backoff } from '../online/client.js';
 import { makeCode, cleanCode, GRACE_MS } from '../../worker/src/protocol.js';
 import { t, applyI18n } from '../i18n/index.js';
-import { $, el, avatar } from './dom.js';
+import { $, el, avatar, crossIcon } from './dom.js';
 
 // Salons en ligne : fenêtre « rejoindre », écran « salle d'attente », session WebSocket. L'état de la partie est géré par app.js (crochets `h`).
 const CROWN = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z" fill="var(--yellow)" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/></svg>'; // icône d'hôte
@@ -56,6 +56,11 @@ export function initOnline(h) {
         c.innerHTML = CROWN;
         li.append(c);
       }
+      if (host && !m.host) { // l'hôte peut retirer un invité : petite croix noire, puis confirmation
+        const x = el('button', null, 'x kick'); x.type = 'button'; x.append(crossIcon()); x.setAttribute('aria-label', t('kickWho', { name: m.name }));
+        x.addEventListener('click', () => askKick(m));
+        li.append(x);
+      }
       return li;
     }));
     $('lobRecap').textContent = recap;
@@ -102,14 +107,14 @@ export function initOnline(h) {
           $('joinGo').disabled = false; return;
         }
         h.onEnd();
-        toHome(reason === 'closed' ? t('hostLeft', { name: who }) : t('connLost'));
+        toHome(reason === 'closed' ? t('hostLeft', { name: who }) : reason === 'kicked' ? t('kicked', { name: who }) : t('connLost'));
       },
     });
   }
 
   function create(retry = 0) {
     homeMsg(''); $('roomCreate').disabled = true;
-    open({ code: makeCode(), name: h.hostName(), create: true, retry }, () => { $('roomCreate').disabled = false; h.show('lobby'); renderLobby(); $('lobCode').focus(); });
+    open({ code: makeCode(), name: myName(), create: true, retry }, () => { $('roomCreate').disabled = false; h.show('lobby'); renderLobby(); $('lobCode').focus(); });
     setTimeout(() => ($('roomCreate').disabled = false), 4000);
   }
   function join() {
@@ -124,14 +129,25 @@ export function initOnline(h) {
   function openJoin(c = '') {
     $('joinErr').hidden = true; $('joinGo').disabled = false;
     $('joinCode').value = cleanCode(c);
-    if (!$('joinName').value) $('joinName').value = h.hostName().replace(/^Joueur \d+$|^Player \d+$/, '');
+    if (!$('joinName').value) $('joinName').value = myName();
     applyI18n($('join')); if (!$('join').open) $('join').showModal();
     (c ? $('joinName') : $('joinCode')).focus();
   }
 
   $('roomCreate').addEventListener('click', () => create());
   $('roomJoin').addEventListener('click', () => openJoin());
+  // Nom choisi dans l'onglet Salon (retenu dans le navigateur) ; à défaut, le premier joueur de l'accueil.
+  const NAME_KEY = 'woos.v1.roomName';
+  const myName = () => $('roomName').value.trim() || h.hostName().replace(/^Joueur \d+$|^Player \d+$/, '') || h.hostName();
+  try { $('roomName').value = localStorage.getItem(NAME_KEY) ?? ''; } catch { /* stockage indisponible */ }
+  if (!$('roomName').value) $('roomName').value = h.hostName().replace(/^Joueur \d+$|^Player \d+$/, '');
+  $('roomName').addEventListener('input', () => { try { localStorage.setItem(NAME_KEY, $('roomName').value.trim()); } catch { /* ignoré */ } });
   $('joinBack').addEventListener('click', () => $('join').close());
+  let kickId = null;
+  function askKick(m) { kickId = m.id; $('kickQ').textContent = t('kickAsk', { name: m.name }); applyI18n($('kickDlg')); $('kickDlg').showModal(); $('kickNo').focus(); }
+  $('kickNo').addEventListener('click', () => $('kickDlg').close());
+  $('kickX').addEventListener('click', () => $('kickDlg').close());
+  $('kickYes').addEventListener('click', () => { if (kickId != null) conn?.send('kick', { id: kickId }); kickId = null; $('kickDlg').close(); });
   $('join').addEventListener('close', () => { if (!joined && !reconnecting) { conn?.leave(); conn = null; } $('roomJoin').focus(); }); // fermeture (croix, Échap) : tentative en cours abandonnée
   $('joinCode').addEventListener('input', (e) => { const v = cleanCode(e.target.value); if (v !== e.target.value) e.target.value = v; });
   $('joinForm').addEventListener('submit', (e) => { e.preventDefault(); join(); });

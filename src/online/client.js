@@ -12,7 +12,7 @@ export function ssClear(key, st = globalThis.sessionStorage) { try { st.removeIt
 export const backoff = (n) => Math.min(1000 * 2 ** n, 8000); // 1 s, 2 s, 4 s, 8 s, 8 s…
 
 // Connexion à un salon. Rappels : onMembers(members, you, token), onState(data), onAction(from, data), onClosed(), onFail(reason).
-// reason : exists | notfound | full | name (refus du serveur), unreachable (jamais connecté), lost (coupé en cours de salon), closed (l'hôte est parti).
+// reason : exists | notfound | full | name (refus du serveur), unreachable (jamais connecté), lost (coupé en cours de salon), closed (l'hôte est parti), kicked (retiré par l'hôte).
 export function connect({ url = roomsUrl(), code, name, create = false, token = '', WS = globalThis.WebSocket }, h) {
   let ws, joined = false, done = false;
   const end = (reason) => { if (done) return; done = true; h.onFail?.(reason); };
@@ -24,6 +24,7 @@ export function connect({ url = roomsUrl(), code, name, create = false, token = 
       else if (m.type === 'state' && m.data) h.onState?.(m.data);
       else if (m.type === 'action' && m.data) h.onAction?.(m.from, m.data);
       else if (m.type === 'closed') end('closed');
+      else if (m.type === 'kicked') end('kicked');
       else if (m.type === 'error') end(m.error);
     };
     ws.onclose = () => end(joined ? 'lost' : 'unreachable');

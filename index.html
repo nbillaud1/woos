@@ -32,6 +32,7 @@
           <div id="playersPanel" role="tabpanel" aria-labelledby="tabP"><div class="plist" id="plist"></div>
             <button class="btn blue small" id="addp" type="button" data-i="addPlayer"></button></div>
           <div id="roomPanel" role="tabpanel" aria-labelledby="tabR" hidden><p class="hint" data-i="roomIntro"></p>
+            <label class="lab" for="roomName" data-i="roomNameLabel"></label><input type="text" id="roomName" maxlength="20" autocomplete="nickname">
             <div class="roombtns"><button class="btn blue" id="roomCreate" type="button" data-i="createRoom"></button><button class="btn ghost" id="roomJoin" type="button" data-i="joinRoom"></button></div></div>
         </div>
       </div>
@@ -63,6 +64,11 @@
   </div>
 </section>
 
+<dialog class="card joindlg kickdlg" id="kickDlg" aria-labelledby="kickQ">
+  <button class="x setx" id="kickX" type="button" data-ia="closeJoin"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6 18 18M18 6 6 18" stroke="var(--ink)" stroke-width="3.5" stroke-linecap="round"/></svg></button>
+  <h2 id="kickQ"></h2>
+  <div class="row kickbtns"><button class="btn red" id="kickYes" type="button" data-i="kickYes"></button><button class="btn ghost" id="kickNo" type="button" data-i="cancel"></button></div>
+</dialog>
 <dialog class="card joindlg" id="join" aria-labelledby="joinTitle">
   <button class="x setx" id="joinBack" type="button" data-ia="closeJoin"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6 18 18M18 6 6 18" stroke="var(--ink)" stroke-width="3.5" stroke-linecap="round"/></svg></button>
   <h2 id="joinTitle" data-i="joinTitle"></h2>

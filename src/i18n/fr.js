@@ -1,7 +1,7 @@
 export default {
   tag: 'Un mot. Une chanson. Trente secondes !',
   players: 'Joueurs', addPlayer: 'Ajouter un joueur', newPlayer: 'Nouveau joueur…', removePlayer: 'Retirer {name}', playerN: 'Joueur {n}',
-  settings: 'Réglages', closeSettings: 'Fermer les réglages', closeJoin: 'Fermer', source: 'Source des mots', srcRandom: 'Aléatoire', srcField: 'Champ lexical', field: 'Champ',
+  settings: 'Réglages', closeSettings: 'Fermer les réglages', kickWho: 'Retirer {name} du salon', kickAsk: 'Retirer {name} du salon ?', kickYes: 'Retirer', cancel: 'Annuler', kicked: '{name} t’a retiré du salon.', roomNameLabel: 'Ton nom', closeJoin: 'Fermer', source: 'Source des mots', srcRandom: 'Aléatoire', srcField: 'Champ lexical', field: 'Champ',
   wordLang: 'Langue des mots', turnTime: 'Temps par joueur', lessTime: '5 secondes de moins', moreTime: '5 secondes de plus', roundsLabel: 'Nombre de tours', nSec: '{n} s', nRounds: '{n} tours', tooShort: 'Cette source n’a que {have} mots : il en faut {n} pour {n} tours. Choisis moins de tours ou une autre source.', play: 'Jouer !',
   round: 'Tour {n}/{max}', turnOf: '{name}, à toi de jouer', turnOther: 'Au tour de {name}', song: 'Titre de la chanson…', songLabel: 'Titre', sugLabel: 'Suggestions de chansons', submit: 'Soumettre',
   checking: 'Vérification des paroles…', absent: 'Le mot « {word} » n’apparaît pas dans les paroles. Retente !',

@@ -6,7 +6,7 @@ export const MAX_MEMBERS = 8;
 export const MAX_NAME = 20;
 export const MAX_MSG = 32 * 1024;
 export const GRACE_MS = 60000; // délai de reconnexion d'un membre dont le socket est tombé
-const TO_SERVER = new Set(['state', 'action']);
+const TO_SERVER = new Set(['state', 'action', 'kick']); // kick : { id } envoyé par l'hôte (salle d'attente)
 
 export function makeCode(rand = Math.random) {
   let c = '';
@@ -48,6 +48,12 @@ export function addMember(members, rawName, { create = false, token } = {}) {
   if (!name) return { error: 'name' };
   const member = { id: members.reduce((m, x) => Math.max(m, x.id), 0) + 1, name: uniqueName(name, members.map((m) => m.name)), host: create, ...(token ? { token } : {}) };
   return { members: [...members, member], member };
+}
+// Retrait d'un invité par l'hôte : seulement un autre membre, jamais l'hôte. null si refusé.
+export function kickMember(members, byId, id) {
+  const by = members.find((x) => x.id === byId), m = members.find((x) => x.id === id);
+  if (!by?.host || !m || m.host) return null;
+  return members.filter((x) => x.id !== id);
 }
 // Départ d'un membre ; celui de l'hôte ferme le salon (liste vidée).
 export function removeMember(members, id) {
