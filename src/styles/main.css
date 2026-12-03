@@ -290,7 +290,7 @@ textarea{font:inherit;border:4px solid var(--ink);border-radius:var(--r);padding
 .selwrap{position:relative;max-width:22em}
 .selwrap::after{content:'';position:absolute;right:1em;top:50%;width:.55em;height:.55em;border-right:3px solid var(--ink);border-bottom:3px solid var(--ink);transform:translateY(-70%) rotate(45deg);pointer-events:none}
 .dd{appearance:none;-webkit-appearance:none;width:100%;min-height:48px;font:inherit;font-weight:700;color:var(--ink);background:var(--yellow);border:4px solid var(--ink);border-radius:999px;padding:.4em 2.6em .4em 1.1em;box-shadow:0 4px 0 var(--ink);cursor:pointer}
-.dd:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.dd:focus-visible{outline:3px solid var(--yellow);outline-offset:3px}
 .dd option{background:#fff;color:var(--ink);font-weight:600}
 .selwrap[hidden]{display:none}
 
@@ -307,3 +307,13 @@ textarea{font:inherit;border:4px solid var(--ink);border-radius:var(--r);padding
 .tabpanel>[hidden]{display:none}
 @media (max-width:480px){.tab{font-size:.8em;padding-inline:.3em;white-space:normal}}
 #themeIn:focus-visible{outline-color:var(--yellow)}
+/* Listes déroulantes : menu au style pop là où le navigateur le permet (Chrome/Edge) ; ailleurs, menu natif */
+@supports (appearance:base-select){
+  .dd,.dd::picker(select){appearance:base-select}
+  .dd::picker-icon{display:none}
+  .dd::picker(select){border:4px solid var(--ink);border-radius:18px;background:#fff;box-shadow:0 6px 0 var(--ink);padding:6px;margin-top:8px;max-height:min(22em,60vh)}
+  .dd option{font-weight:700;padding:.55em .9em;border-radius:12px;min-height:44px;display:flex;align-items:center;cursor:pointer}
+  .dd option::checkmark{display:none}
+  .dd option:hover,.dd option:focus-visible{background:var(--yellow-pale);outline:none}
+  .dd option:checked{background:var(--yellow)}
+}
