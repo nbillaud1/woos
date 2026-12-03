@@ -10,7 +10,7 @@ import { t, setLang, getLang, applyI18n } from '../i18n/index.js';
 import { createAudio, createTicker } from '../audio/index.js';
 import { fetchTheme } from '../words/theme.js';
 import { createStore, soundOr, turnSecOr, roundsOr, stepRounds, themeOr, themeWordsOr, shortInfo, validSettings, validLists, validCurrent, addHistory, snapshotGame } from '../store/storage.js';
-import { $, el, avatar, trophy, COLORS } from './dom.js';
+import { $, el, avatar, trophy, COLORS, crossIcon } from './dom.js';
 import { pale, inkOn } from '../core/color.js';
 import { initEditor } from './editor.js';
 import { initHistory } from './history.js';
@@ -97,7 +97,7 @@ export function initApp({ stage, debug = false, forcedWord = null }) {
       inp.addEventListener('input', () => { cfg.players[i] = inp.value; saveCfg(); });
       row.append(avatar(name(i), i), inp);
       if (cfg.players.length > 1) {
-        const x = el('button', '×', 'x'); x.type = 'button'; x.setAttribute('aria-label', t('removePlayer', { name: name(i) }));
+        const x = el('button', null, 'x'); x.type = 'button'; x.append(crossIcon()); // croix SVG : centrage exact x.setAttribute('aria-label', t('removePlayer', { name: name(i) }));
         x.addEventListener('click', () => { cfg.players.splice(i, 1); renderHome(); });
         row.append(x);
       }

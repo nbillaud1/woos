@@ -19,3 +19,9 @@ export function trophy() {
   for (const [d, cls] of TROPHY) { const p = document.createElementNS(ns, 'path'); p.setAttribute('d', d); if (cls) p.setAttribute('class', cls); svg.append(p); }
   return svg;
 }
+// Petite croix dessinée (le caractère « × » ne se centre pas pareil selon la police).
+export function crossIcon() {
+  const ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg'), p = document.createElementNS(ns, 'path');
+  svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('class', 'cross'); svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('focusable', 'false');
+  p.setAttribute('d', 'M6 6 18 18M18 6 6 18'); svg.append(p); return svg;
+}
