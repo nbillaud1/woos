@@ -117,7 +117,7 @@ export function initApp({ stage, debug = false, forcedWord = null }) {
     $('turnOut').textContent = t('nSec', { n: cfg.turnSec });
     $('roundsDown').disabled = cfg.rounds <= 5; $('roundsUp').disabled = cfg.rounds >= 30;
     $('roundsOut').textContent = t('nRounds', { n: cfg.rounds });
-    $('themeMsg').textContent = cfg.searching ? t('themeSearching') : cfg.source === 'theme' && !cfg.themeWords.length ? t(cfg.searched ? 'themeNone' : 'themeHint') : '';
+    $('themeMsg').textContent = cfg.searching ? t('themeSearching') : cfg.source === 'theme' && !cfg.themeWords.length ? (cfg.searched ? t('themeNone') : '') : '';
     $('themeWords').replaceChildren(...cfg.themeWords.map((w) => {
       const c = el('span', w, 'chip'), x = el('button', '×', 'x'); x.type = 'button'; x.setAttribute('aria-label', t('removeWord', { word: w }));
       x.addEventListener('click', () => { cfg.themeWords = cfg.themeWords.filter((k) => k !== w); renderHome(); });
