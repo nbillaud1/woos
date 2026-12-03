@@ -20,10 +20,28 @@ describe('cleanThemeWords', () => {
 });
 
 describe('fetchTheme', () => {
+  it('FR: common words first, by Wiktionnaire page length (50 titles per call)', async () => {
+    const many = Array.from({ length: 60 }, (_, i) => 'mot' + String.fromCharCode(97 + (i % 26)) + String.fromCharCode(97 + Math.floor(i / 26)));
+    const info = (url) => { const t = decodeURIComponent(url.split('titles=')[1]).split('|'); return resp({ query: { pages: t.map((x) => ({ title: x, length: x === 'motcb' ? 9000 : x === 'noctinaute' ? 600 : x === 'tomber' ? 46000 : 100 })) } }); };
+    const f = async (url) => { f.calls.push(url); return url.includes('action=query') ? info(url) : resp(links('noctinaute', 'tomber', ...many)); }; f.calls = [];
+    const out = await fetchTheme('nuit', 'fr', { fetch: f });
+    expect(out.slice(0, 3)).toEqual(['tomber', 'motcb', 'noctinaute']);
+    expect(out[3]).toBe('motaa'); // égalité : ordre d'origine
+    expect(f.calls.filter((u) => u.includes('action=query'))).toHaveLength(2);
+  });
+  it('FR: page sizes unavailable -> thesaurus order kept', async () => {
+    const f = async (url) => (url.includes('action=query') ? resp({}, 500) : resp(links('houle', 'galet')));
+    expect(await fetchTheme('mer', 'fr', { fetch: f })).toEqual(['houle', 'galet']);
+  });
+  it('EN/ES: sorted by Datamuse frequency tag', async () => {
+    const f = fakeFetch([['datamuse', resp([{ word: 'oceangoing', tags: ['adj', 'f:0.2'] }, { word: 'ocean', tags: ['n', 'f:45'] }, { word: 'brine' }])]]);
+    expect(await fetchTheme('sea', 'en', { fetch: f })).toEqual(['ocean', 'oceangoing', 'brine']);
+  });
   it('FR: Wiktionnaire first, no Datamuse call', async () => {
     const f = fakeFetch([['wiktionary', resp(links('Atlantique', 'houle', 'galet', 'mer'))]]);
     expect(await fetchTheme('mer', 'fr', { fetch: f })).toEqual(['houle', 'galet']);
-    expect(f.calls).toHaveLength(1);
+    expect(f.calls).toHaveLength(2); // thésaurus + tailles des pages
+    expect(f.calls.some((u) => u.includes('datamuse'))).toBe(false);
     expect(f.calls[0]).toContain('Th%C3%A9saurus%3Amer%2Ffran%C3%A7ais');
     expect(f.calls[0]).toContain('redirects=1');
     expect(f.calls[0]).toContain('origin=*');
@@ -33,7 +51,7 @@ describe('fetchTheme', () => {
     expect(await fetchTheme('Mer', 'fr', { fetch: f })).toEqual(['océan', 'vague']);
     expect(f.calls).toHaveLength(3);
     expect(f.calls[1]).toContain('Th%C3%A9saurus%3Amer');
-    expect(f.calls[2]).toContain('ml=Mer&max=100&v=fr');
+    expect(f.calls[2]).toContain('ml=Mer&max=100&md=f&v=fr');
   });
   it('FR: Datamuse fallback on HTTP error', async () => {
     const f = fakeFetch([['wiktionary', resp({}, 500)], ['datamuse', resp([{ word: 'nuit' }, { word: 'lune' }])]]);
@@ -42,8 +60,8 @@ describe('fetchTheme', () => {
   it('EN and ES use Datamuse only, with the right params', async () => {
     const f = fakeFetch([['datamuse', resp([{ word: 'ocean' }])]]);
     await fetchTheme('sea', 'en', { fetch: f }); await fetchTheme('fiesta', 'es', { fetch: f });
-    expect(f.calls[0]).toBe('https://api.datamuse.com/words?ml=sea&max=100');
-    expect(f.calls[1]).toBe('https://api.datamuse.com/words?ml=fiesta&max=100&v=es');
+    expect(f.calls[0]).toBe('https://api.datamuse.com/words?ml=sea&max=100&md=f');
+    expect(f.calls[1]).toBe('https://api.datamuse.com/words?ml=fiesta&max=100&md=f&v=es');
     expect(f.calls.some((u) => u.includes('wiktionary'))).toBe(false);
   });
   it('errors, bad shape, empty word → []', async () => {

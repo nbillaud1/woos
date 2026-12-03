@@ -1,5 +1,5 @@
 import { t, getLang, applyI18n } from '../i18n/index.js';
-import { $, el, confirmButton } from './dom.js';
+import { $, el, confirmButton, trophy } from './dom.js';
 
 // sourceLabel(entry.source, entry.wordLang) → texte (champ lexical : étiquette dans la langue de l'interface).
 export function initHistory({ getHistory, clearHistory, sourceLabel, onBack }) {
@@ -14,7 +14,7 @@ export function initHistory({ getHistory, clearHistory, sourceLabel, onBack }) {
       li.append(el('b', isNaN(d) ? '?' : d.toLocaleString(getLang()), 'when'),
         el('span', `${g.wordLang.toUpperCase()} · ${await sourceLabel(g.source, g.wordLang)}${g.rounds && g.turnSec ? ` · ${t('nRounds', { n: g.rounds })} · ${t('nSec', { n: g.turnSec })}` : ''}`, 'meta'));
       const ps = el('span', null, 'ps');
-      g.players.forEach((p) => ps.append(el('span', `${g.winners.includes(p.name) ? '🏆 ' : ''}${p.name} ${p.score}`, g.winners.includes(p.name) ? 'w' : '')));
+      g.players.forEach((p) => { const win = g.winners.includes(p.name), s = el('span', null, win ? 'w' : ''); if (win) s.append(trophy(), ' '); s.append(`${p.name} ${p.score}`); ps.append(s); });
       li.append(ps);
       return li;
     }));

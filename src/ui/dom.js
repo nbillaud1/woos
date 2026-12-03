@@ -10,3 +10,11 @@ export function confirmButton(btn, labelKey, confirmKey, t, onConfirm) {
   btn.addEventListener('click', () => { if (armed) { set(false); onConfirm(); } else set(true); });
   return () => set(false);
 }
+// Trophée dessiné (même style que l'icône son : trait --ink épais, corps jaune), à la place de l'emoji 🏆.
+const TROPHY = [['M7 4h10v5a5 5 0 0 1-10 0z', 'body'], ['M7 6H4.5v1a3.5 3.5 0 0 0 3.5 3.5'], ['M17 6h2.5v1a3.5 3.5 0 0 1-3.5 3.5'], ['M12 14v3'], ['M8.5 21h7v-1.5a2 2 0 0 0-2-2h-3a2 2 0 0 0-2 2z', 'body']];
+export function trophy() {
+  const ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('class', 'ico trophy'); svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('focusable', 'false');
+  for (const [d, cls] of TROPHY) { const p = document.createElementNS(ns, 'path'); p.setAttribute('d', d); if (cls) p.setAttribute('class', cls); svg.append(p); }
+  return svg;
+}

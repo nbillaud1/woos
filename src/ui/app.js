@@ -10,7 +10,7 @@ import { t, setLang, getLang, applyI18n } from '../i18n/index.js';
 import { createAudio, createTicker } from '../audio/index.js';
 import { fetchTheme } from '../words/theme.js';
 import { createStore, soundOr, turnSecOr, roundsOr, stepRounds, themeOr, themeWordsOr, shortInfo, validSettings, validLists, validCurrent, addHistory, snapshotGame } from '../store/storage.js';
-import { $, el, avatar } from './dom.js';
+import { $, el, avatar, trophy } from './dom.js';
 import { initEditor } from './editor.js';
 import { initHistory } from './history.js';
 import { initCombo } from './combo.js';
@@ -156,7 +156,7 @@ export function initApp({ stage, debug = false, forcedWord = null }) {
     if (new Set(pool).size < cfg.rounds && !forcedWord) return; // « Jouer » est déjà désactivé ; garde-fou
     meta = { wordLang, source: list ? { type: 'list', id: list.id, name: list.name } : { type: cfg.source, id: cfg.source === 'field' ? cfg.field : cfg.source === 'theme' ? cfg.theme : null } };
     dups = []; dupSeq = 0;
-    const words = forcedWord ? Array(cfg.rounds).fill(forcedWord) : drawWords(pool, cfg.rounds);
+    const words = forcedWord ? Array(cfg.rounds).fill(forcedWord) : drawWords(cfg.source === 'theme' ? pool.slice(0, cfg.rounds * 2) : pool, cfg.rounds); // thème : tirage parmi les plus courants (liste triée)
     show('game');
     ctrl.dispatch({ type: 'START', players: cfg.players.map((_, i) => name(i)), words, turnMs: cfg.turnSec * 1000 });
   }
@@ -273,7 +273,7 @@ export function initApp({ stage, debug = false, forcedWord = null }) {
     applyI18n($('end'));
     $('glow').className = '';
     const w = winners(s);
-    $('crown').textContent = '🏆 ' + t(w.length > 1 ? 'winsMany' : 'wins', { names: w.join(' & ') });
+    $('crown').replaceChildren(trophy(), ' ' + t(w.length > 1 ? 'winsMany' : 'wins', { names: w.join(' & ') }));
     $('podium').replaceChildren(...podium(s.players).map((st, k) => {
       const d = el('div', null, `step p${k + 1}`), names = el('span', st.players.map((p) => p.name).join(' & '), 'pn');
       const av = el('span', null, 'avs'); av.append(...st.players.map((p) => avatar(p.name, p.i)));
