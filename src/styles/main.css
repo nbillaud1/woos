@@ -222,3 +222,8 @@ textarea{font:inherit;border:4px solid var(--ink);border-radius:var(--r);padding
 
 /* rappel des réglages sous « Jouer » */
 .recap{margin:6px 0 0;text-align:center;font-weight:700;opacity:.75;overflow-wrap:anywhere}
+
+/* engrenage : coin haut droit de la carte Joueurs, à l'extérieur quand la place le permet */
+.pcard{position:relative}
+.pcard .gear{position:absolute;top:12px;right:12px}
+@media (min-width:901px){.grid2:has(> .settings[hidden]) .pcard .gear{top:0;right:auto;left:calc(100% + 18px)}}

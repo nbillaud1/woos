@@ -12,8 +12,7 @@
 
 <section class="screen on" id="home">
   <div class="tools"><div class="lang" role="group" data-ia="langLabel"><button class="on" data-lang="fr">FR</button><button data-lang="en">EN</button></div>
-  <div class="lang snd"><button id="snd" type="button" aria-pressed="false"></button></div>
-  <button class="gear" id="gearBtn" type="button" aria-expanded="false" aria-controls="setCard" data-ia="settings"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19.38 10.19 L22.09 10.48 L22.09 13.52 L19.38 13.81 L18.50 15.94 L20.21 18.05 L18.05 20.21 L15.94 18.50 L13.81 19.38 L13.52 22.09 L10.48 22.09 L10.19 19.38 L8.06 18.50 L5.95 20.21 L3.79 18.05 L5.50 15.94 L4.62 13.81 L1.91 13.52 L1.91 10.48 L4.62 10.19 L5.50 8.06 L3.79 5.95 L5.95 3.79 L8.06 5.50 L10.19 4.62 L10.48 1.91 L13.52 1.91 L13.81 4.62 L15.94 5.50 L18.05 3.79 L20.21 5.95 L18.50 8.06Z" fill="var(--blue)" stroke="var(--ink)" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.2" fill="#fff" stroke="var(--ink)" stroke-width="1.6"/></svg></button></div>
+  <div class="lang snd"><button id="snd" type="button" aria-pressed="false"></button></div></div>
   <div class="home">
     <div class="hero" id="hero">
       <div class="slot hslot" id="hslot" aria-hidden="true"></div>
@@ -25,7 +24,7 @@
       <div class="row"><button class="btn red" id="resYes" type="button" data-i="resume"></button><button class="btn ghost" id="resNo" type="button" data-i="newGame"></button></div>
     </div>
     <div class="grid2">
-      <div class="card">
+      <div class="card pcard"><button class="gear" id="gearBtn" type="button" aria-expanded="false" aria-controls="setCard" data-ia="settings"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19.38 10.19 L22.09 10.48 L22.09 13.52 L19.38 13.81 L18.50 15.94 L20.21 18.05 L18.05 20.21 L15.94 18.50 L13.81 19.38 L13.52 22.09 L10.48 22.09 L10.19 19.38 L8.06 18.50 L5.95 20.21 L3.79 18.05 L5.50 15.94 L4.62 13.81 L1.91 13.52 L1.91 10.48 L4.62 10.19 L5.50 8.06 L3.79 5.95 L5.95 3.79 L8.06 5.50 L10.19 4.62 L10.48 1.91 L13.52 1.91 L13.81 4.62 L15.94 5.50 L18.05 3.79 L20.21 5.95 L18.50 8.06Z" fill="var(--blue)" stroke="var(--ink)" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.2" fill="#fff" stroke="var(--ink)" stroke-width="1.6"/></svg></button>
         <h2><span class="dot" style="background:var(--red)"></span><span data-i="players"></span></h2>
         <div class="plist" id="plist"></div>
         <button class="btn blue small" id="addp" type="button" data-i="addPlayer"></button>
