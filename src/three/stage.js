@@ -18,7 +18,7 @@ export function createStage(canvas, slotEl, { showFps = false } = {}) {
   const sun = new THREE.DirectionalLight(0xffffff, 2.2);
   sun.position.set(4, 6, 10);
   scene.add(sun);
-  const decor = createDecor(scene);
+  const decor = createDecor(scene, camera);
 
   let font = null, keep = false, tint = '', text = '', word = null, raf = 0, level = 0, frames = 0, t0 = 0;
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
