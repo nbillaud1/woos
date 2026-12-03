@@ -110,10 +110,9 @@ export function initApp({ stage, debug = false, forcedWord = null }) {
     $('listBox').hidden = cfg.source !== 'list';
     $('themeBox').hidden = cfg.source !== 'theme';
     $('wlBox').hidden = cfg.source === 'list'; // une liste perso a sa propre langue
-    $('lists').replaceChildren(...(lists.length ? lists.map((l) => {
-      const b = el('button', `${l.name} (${l.lang.toUpperCase()})`, 'chip' + (l.id === cfg.listId ? ' sel' : '')); b.type = 'button';
-      b.addEventListener('click', () => { cfg.listId = l.id; renderHome(); }); return b;
-    }) : [el('span', t('listEmpty'))]));
+    $('lists').replaceChildren(...lists.map((l) => { const o = el('option', `${l.name} (${l.lang.toUpperCase()})`); o.value = l.id; return o; })); // liste déroulante
+    if (lists.length) $('lists').value = curList()?.id ?? lists[0].id; // sans choix valide, la 1re liste est celle jouée (resolveSource)
+    $('listWrap').hidden = !lists.length; $('listNone').hidden = !!lists.length;
     $('turnDown').disabled = cfg.turnSec <= 10; $('turnUp').disabled = cfg.turnSec >= 90;
     $('turnOut').textContent = t('nSec', { n: cfg.turnSec });
     $('roundsDown').disabled = cfg.rounds <= 5; $('roundsUp').disabled = cfg.rounds >= 30;
@@ -330,6 +329,7 @@ export function initApp({ stage, debug = false, forcedWord = null }) {
   $('themeIn').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); searchTheme(); } });
   document.querySelectorAll('[data-src]').forEach((b) => b.addEventListener('click', () => { cfg.source = b.dataset.src; renderHome(); }));
   document.querySelectorAll('[data-wl]').forEach((b) => b.addEventListener('click', () => { cfg.wordLang = b.dataset.wl; if (cfg.source === 'theme' && cfg.theme) { $('themeIn').value = cfg.theme; searchTheme(); } else renderHome(); }));
+  $('lists').addEventListener('change', (e) => { cfg.listId = e.target.value; renderHome(); });
   $('fields').addEventListener('change', (e) => { cfg.field = e.target.value; renderHome(); });
   $('addp').addEventListener('click', () => { if (cfg.players.length < 8) { cfg.players.push(''); renderHome(); } });
   $('play').addEventListener('click', start);
