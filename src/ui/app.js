@@ -180,24 +180,27 @@ export function initApp({ stage, debug = false, forcedWord = null }) {
   }
 
   let lastPc = '';
-  // Changement de joueur : l'écran aux nouvelles couleurs se dévoile en cercle depuis son avatar (View Transitions ;
-  // sans elle ou en reduced-motion, changement instantané). La nouvelle vue reste vivante pendant l'onde (saisie, 3D).
-  function reveal(paint) {
+  // Changement de joueur : une bande diagonale à sa couleur, avec son icône, traverse l'écran de gauche à droite et
+  // dévoile derrière elle l'écran à ses couleurs (View Transitions ; la bande a son propre calque au-dessus).
+  // Sans View Transitions ou en reduced-motion : changement instantané. La nouvelle vue reste vivante (saisie, 3D).
+  function reveal(paint, pc, av) {
     if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return paint();
-    const vt = document.startViewTransition(paint);
+    const band = $('band'), stripe = band.firstElementChild;
+    const vt = document.startViewTransition(() => { paint(); stripe.style.background = pale(pc); stripe.replaceChildren(av); band.hidden = false; });
     vt.ready.then(() => {
-      const a = $('avatar').getBoundingClientRect(), w = innerWidth, h = innerHeight;
-      const x = a.width ? a.left + a.width / 2 : w / 2, y = a.width ? a.top + a.height / 2 : h / 2;
-      const r = Math.hypot(Math.max(x, w - x), Math.max(y, h - y));
-      document.documentElement.animate({ clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
-        { duration: 950, easing: 'ease-in-out', pseudoElement: '::view-transition-new(root)' });
+      const w = innerWidth, h = innerHeight, sw = stripe.offsetWidth, s = Math.tan(Math.PI / 10) * h / 2; // pente : skewX(-18deg)
+      const x0 = -(sw / 2 + s + 10), x1 = w + sw / 2 + s + 10, opt = { duration: 950, easing: 'ease-in-out' };
+      stripe.animate({ transform: [`translateX(${x0 - sw / 2}px) skewX(-18deg)`, `translateX(${x1 - sw / 2}px) skewX(-18deg)`] }, opt);
+      const poly = (x) => `polygon(0 0, ${x + s}px 0, ${x - s}px ${h}px, 0 ${h}px)`; // bord du dévoilement = milieu de la bande
+      document.documentElement.animate({ clipPath: [poly(x0), poly(x1)] }, { ...opt, pseudoElement: '::view-transition-new(root)' });
     }).catch(() => {});
+    vt.finished.finally(() => { band.hidden = true; });
   }
   function renderGame(s, p) {
     if (s.phase === 'over') { suggester.cancel(); sugKey = ''; renderEnd(s); if (p?.phase !== 'over') audio.play('fanfare'); return; }
     const pc = COLORS[s.current % 8], tc = $('game').style; // couleur du joueur sur tout l'écran de jeu : mot 3D, zone de réponse, fin de tour, scores, titres
     const paint = () => { tc.setProperty('--pc', pc); tc.setProperty('--pc-pale', pale(pc)); tc.setProperty('--pc-ink', inkOn(pc)); tc.setProperty('--pc-dark', dark(pc)); stage.setTint(pc); };
-    if (lastPc && pc !== lastPc) reveal(paint); else paint(); // changement de joueur : onde depuis son avatar
+    if (lastPc && pc !== lastPc) reveal(paint, pc, avatar(s.players[s.current].name, s.current)); else paint(); // changement de joueur : bande diagonale
     lastPc = pc;
     if (!p || p.round !== s.round || p.word !== s.word) {
       stage.setWord(s.word);
