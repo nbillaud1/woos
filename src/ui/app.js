@@ -135,7 +135,7 @@ export function initApp({ stage, debug = false, forcedWord = null }) {
     $('shortMsg').hidden = !msg; $('shortMsg').textContent = msg;
     $('playN').hidden = !fit; $('playN').textContent = t('playN', { n: fit });
     $('playN').onclick = () => { cfg.rounds = fit; renderHome(); };
-    $('play').disabled = short; $('play').hidden = homeTab === 'room'; // onglet Salon : pas de « Jouer » (on crée ou rejoint un salon) ; sinon désactivé si trop peu de mots
+    $('play').disabled = short; $('play').hidden = $('recap').hidden = homeTab === 'room'; // onglet Salon : ni « Jouer » ni son rappel des réglages (on crée ou rejoint un salon) ; sinon désactivé si trop peu de mots
     if (short) openSettings(true); // sinon « Jouer » grisé sans explication visible
     const d = await loadWords(cfg.wordLang);
     $('fields').replaceChildren(...d.fields.map((f) => { const o = el('option', f.label[getLang()]); o.value = f.id; return o; })); // liste déroulante
