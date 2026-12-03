@@ -146,7 +146,6 @@ export function initOnline(h) {
   let kickId = null;
   function askKick(m) { kickId = m.id; $('kickQ').textContent = t('kickAsk', { name: m.name }); applyI18n($('kickDlg')); $('kickDlg').showModal(); $('kickNo').focus(); }
   $('kickNo').addEventListener('click', () => $('kickDlg').close());
-  $('kickX').addEventListener('click', () => $('kickDlg').close());
   $('kickYes').addEventListener('click', () => { if (kickId != null) conn?.send('kick', { id: kickId }); kickId = null; $('kickDlg').close(); });
   $('join').addEventListener('close', () => { if (!joined && !reconnecting) { conn?.leave(); conn = null; } $('roomJoin').focus(); }); // fermeture (croix, Échap) : tentative en cours abandonnée
   $('joinCode').addEventListener('input', (e) => { const v = cleanCode(e.target.value); if (v !== e.target.value) e.target.value = v; });
