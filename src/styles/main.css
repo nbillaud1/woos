@@ -219,3 +219,6 @@ textarea{font:inherit;border:4px solid var(--ink);border-radius:var(--r);padding
 @media (min-width:901px){.grid2:has(> .settings[hidden]){grid-template-columns:minmax(0,560px);justify-content:center;grid-template-areas:"p" "c"}}
 .settings[hidden]{display:none} /* .settings est en grid : sans ça, [hidden] ne masque rien */
 .gear svg{transition:transform .3s}
+
+/* rappel des réglages sous « Jouer » */
+.recap{margin:6px 0 0;text-align:center;font-weight:700;opacity:.75;overflow-wrap:anywhere}

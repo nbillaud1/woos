@@ -113,7 +113,7 @@ export function initApp({ stage, debug = false, forcedWord = null }) {
     $('turnOut').textContent = t('nSec', { n: cfg.turnSec });
     document.querySelectorAll('[data-rounds]').forEach((b) => b.classList.toggle('sel', +b.dataset.rounds === cfg.rounds));
     saveCfg();
-    const { pool } = await resolveSource();
+    const { pool, list, wordLang } = await resolveSource();
     const have = new Set(pool).size, short = have < cfg.rounds;
     $('shortMsg').hidden = !short; $('shortMsg').textContent = short ? t('tooShort', { have, n: cfg.rounds }) : '';
     $('play').disabled = short; // choix : « Jouer » désactivé, pas de plafonnement silencieux
@@ -124,6 +124,8 @@ export function initApp({ stage, debug = false, forcedWord = null }) {
       b.addEventListener('click', () => { cfg.field = f.id; renderHome(); });
       return b;
     }));
+    const src = list ? list.name : cfg.source === 'field' ? d.fields.find((f) => f.id === cfg.field).label[getLang()] : t('srcRandom');
+    $('recap').textContent = [src, wordLang.toUpperCase(), t('nSec', { n: cfg.turnSec }), t('nRounds', { n: cfg.rounds })].join(' · ');
   }
 
   async function resolveSource() {
