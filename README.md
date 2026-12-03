@@ -31,7 +31,7 @@ Paramètres d'URL : `?fps` affiche un compteur d'images par seconde, `?debug` la
 ## Salons en ligne (chacun sur son appareil)
 Onglet « Salon » de l'accueil : un joueur crée un salon (code de 4 lettres, ou lien `?salon=CODE`), les autres le rejoignent. L'ordinateur du créateur fait tourner la partie ; le serveur (`worker/`, Cloudflare Worker + Durable Object) ne fait que relayer et ne garde rien.
 - En local : `npm run rooms:dev` (serveur sur `ws://localhost:8787`, sans compte) puis `npm run dev` ; test de fumée : `npm run rooms:smoke`.
-- En production (plus tard, après `wrangler deploy` avec un compte Cloudflare) : construire avec `VITE_ROOMS_URL=wss://<nom>.workers.dev npm run build`. Sans cette variable, le jeu cherche `ws://localhost:8787`. Le serveur n'accepte que les origines `localhost` et `https://nbillaud1.github.io`.
+- En production : serveur déployé sur `wss://woos-rooms.natbildev.workers.dev` (`npx wrangler deploy --config worker/wrangler.toml`) ; le workflow Pages passe `VITE_ROOMS_URL` au build. Sans cette variable, le jeu cherche `ws://localhost:8787` (et masque l'onglet Salon en production). Le serveur n'accepte que les origines `localhost` et `https://nbillaud1.github.io`.
 
 ## Données
 
