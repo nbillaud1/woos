@@ -273,5 +273,5 @@ textarea{font:inherit;border:4px solid var(--ink);border-radius:var(--r);padding
 #overCard .res{background:color-mix(in srgb,var(--pc-pale,#fff) 45%,#fff)}
 #next{background:var(--pc,var(--blue-deep));color:var(--pc-ink,#fff)}
 #scoresCard,#titlesCard{background:var(--pc-pale,#fff)}
-#scoresCard .score li.cur{background:transparent;border-color:transparent;transform:none}
+#scoresCard .score li.cur{background:rgba(255,255,255,.65);border-color:var(--pc,var(--ink));transform:rotate(-1deg)}
 #titlesCard .titles li{background:rgba(255,255,255,.6)}
