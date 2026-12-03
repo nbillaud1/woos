@@ -1,7 +1,6 @@
 import * as THREE from 'three';
 import { buildWord, fitWord } from './word3d.js';
 import { createDecor } from './decor.js';
-import { inkOn } from '../core/color.js';
 
 const CAM = { fov: 40, z: 16 };
 
@@ -58,35 +57,12 @@ export function createStage(canvas, slotEl, { showFps = false } = {}) {
     if (word) { scene.remove(word.group); word.dispose(); word = null; }
     if (!t) return;
     word = buildWord(t, font, keep);
-    if (tint) word.tint(cur.tile, cur.letter);
+    if (tint) word.tint(tint);
     scene.add(word.group);
     layout();
   }
 
-  // Couleur du joueur sur les tuiles : fondu de 1,2 s d'un joueur à l'autre (instantané au premier mot ou en reduced-motion).
-  const cur = { tile: new THREE.Color(), letter: new THREE.Color() }, from = { tile: new THREE.Color(), letter: new THREE.Color() }, to = { tile: new THREE.Color(), letter: new THREE.Color() };
-  let tw0 = -1;
-  function setTint(hex) {
-    hex = hex || '';
-    if (hex === tint) return;
-    const had = !!tint;
-    tint = hex;
-    if (!hex) return;
-    to.tile.set(hex); to.letter.set(inkOn(hex));
-    if (had && word && !reduce.matches) { from.tile.copy(cur.tile); from.letter.copy(cur.letter); tw0 = performance.now(); return; }
-    cur.tile.copy(to.tile); cur.letter.copy(to.letter); tw0 = -1;
-    word?.tint(cur.tile, cur.letter);
-  }
-  function stepTint() {
-    if (tw0 < 0 || !word) return;
-    const k = Math.min(1, (performance.now() - tw0) / 1200), e = k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
-    cur.tile.lerpColors(from.tile, to.tile, e); cur.letter.lerpColors(from.letter, to.letter, e);
-    word.tint(cur.tile, cur.letter);
-    if (k === 1) tw0 = -1;
-  }
-
   function frame(ms) {
-    stepTint();
     const t = reduce.matches ? 0 : ms / 1000; // reduced-motion : mot et caméra immobiles
     camera.position.x = Math.sin(t * 0.5) * 0.3;
     camera.lookAt(0, 0, 0);
@@ -117,7 +93,7 @@ export function createStage(canvas, slotEl, { showFps = false } = {}) {
 
   return {
     setWord, start,
-    setTint, // '' = couleurs d'origine au prochain mot
+    setTint(hex) { tint = hex || ''; if (word && tint) word.tint(tint); }, // '' = couleurs d'origine au prochain mot
     stop, hasFont: () => !!font,
     // Le mot 3D se cale sur l'emplacement courant (titre d'accueil ou mot du jeu).
     setSlot(el) { ro.disconnect(); slotEl = el; ro.observe(el); layout(); },

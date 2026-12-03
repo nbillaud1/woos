@@ -180,17 +180,25 @@ export function initApp({ stage, debug = false, forcedWord = null }) {
   }
 
   let lastPc = '';
-  function sweep(color) {
-    const el = $('sweep'); el.style.setProperty('--sw', pale(color));
-    el.classList.remove('go'); void el.offsetWidth; el.classList.add('go'); // relance l'animation
+  // Changement de joueur : l'écran aux nouvelles couleurs se dévoile en cercle depuis son avatar (View Transitions ;
+  // sans elle ou en reduced-motion, changement instantané). La nouvelle vue reste vivante pendant l'onde (saisie, 3D).
+  function reveal(paint) {
+    if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return paint();
+    const vt = document.startViewTransition(paint);
+    vt.ready.then(() => {
+      const a = $('avatar').getBoundingClientRect(), w = innerWidth, h = innerHeight;
+      const x = a.width ? a.left + a.width / 2 : w / 2, y = a.width ? a.top + a.height / 2 : h / 2;
+      const r = Math.hypot(Math.max(x, w - x), Math.max(y, h - y));
+      document.documentElement.animate({ clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
+        { duration: 1200, easing: 'ease-in-out', pseudoElement: '::view-transition-new(root)' });
+    }).catch(() => {});
   }
   function renderGame(s, p) {
     if (s.phase === 'over') { suggester.cancel(); sugKey = ''; renderEnd(s); if (p?.phase !== 'over') audio.play('fanfare'); return; }
     const pc = COLORS[s.current % 8], tc = $('game').style; // couleur du joueur sur tout l'écran de jeu : mot 3D, zone de réponse, fin de tour, scores, titres
-    tc.setProperty('--pc', pc); tc.setProperty('--pc-pale', pale(pc)); tc.setProperty('--pc-ink', inkOn(pc)); tc.setProperty('--pc-dark', dark(pc));
-    if (lastPc && pc !== lastPc) sweep(pc); // changement de joueur : balayage de gauche à droite
+    const paint = () => { tc.setProperty('--pc', pc); tc.setProperty('--pc-pale', pale(pc)); tc.setProperty('--pc-ink', inkOn(pc)); tc.setProperty('--pc-dark', dark(pc)); stage.setTint(pc); };
+    if (lastPc && pc !== lastPc) reveal(paint); else paint(); // changement de joueur : onde depuis son avatar
     lastPc = pc;
-    stage.setTint(pc);
     if (!p || p.round !== s.round || p.word !== s.word) {
       stage.setWord(s.word);
       $('slot').setAttribute('aria-label', s.word);

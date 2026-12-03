@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>wOOs — transitions de joueur</title>
+<style>
+@property --pc{syntax:'<color>';inherits:true;initial-value:#FF5A5F}
+@property --pc-pale{syntax:'<color>';inherits:true;initial-value:#FFE4E5}
+:root{--ink:#1B1B2F;--cream:#FFF6E9}
+*{box-sizing:border-box}
+body{margin:0;padding:16px;background:var(--cream);font-family:system-ui,sans-serif;color:var(--ink)}
+h1{font-size:1.4em;margin:.2em 0 .1em}
+p.lead{margin:0 0 1em;opacity:.8}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px}
+.demo{background:#fff;border:4px solid var(--ink);border-radius:18px;box-shadow:0 6px 0 var(--ink);padding:12px}
+.demo h2{margin:0 0 .3em;font-size:1.1em}
+.demo p{margin:0 0 .6em;font-size:.9em;opacity:.8}
+.screen{--pc:#FF5A5F;--pc-pale:#FFE4E5;position:relative;overflow:hidden;height:230px;border-radius:12px;border:3px solid var(--ink);background:var(--cream);transition:--pc 1.2s ease-in-out,--pc-pale 1.2s ease-in-out}
+.word{display:flex;gap:6px;justify-content:center;margin-top:18px}
+.word b{width:40px;height:40px;display:grid;place-items:center;border-radius:9px;background:var(--pc);color:#fff;font-size:1.3em;box-shadow:0 4px 0 color-mix(in srgb,var(--pc) 60%,#000)}
+.turn{position:absolute;left:14px;right:14px;bottom:14px;background:var(--pc-pale);border:3px solid var(--ink);border-radius:14px;padding:10px;display:flex;align-items:center;gap:10px}
+.av{width:38px;height:38px;border-radius:50%;background:var(--pc);border:3px solid var(--ink);display:grid;place-items:center;color:#fff;font-weight:800;flex:none}
+.turn .bar{flex:1;height:14px;border-radius:9px;border:3px solid var(--ink);background:#fff;position:relative;overflow:hidden}
+.turn .bar::after{content:'';position:absolute;inset:0 40% 0 0;background:var(--pc)}
+.go{margin-top:10px;font:inherit;font-weight:700;border:3px solid var(--ink);border-radius:999px;background:#FFC93C;padding:.45em 1.1em;box-shadow:0 4px 0 var(--ink);cursor:pointer}
+.fx{position:absolute;inset:0;pointer-events:none;z-index:5}
+/* 1. Onde depuis l'avatar */
+.screen.noflow{transition:none}
+.ripple{background:var(--cream);clip-path:circle(0 at 33px 191px)}
+.ripple.run{animation:ripple 1.2s ease-in-out forwards}
+@keyframes ripple{from{clip-path:circle(0 at 33px 191px)}to{clip-path:circle(150% at 33px 191px)}}
+/* 2. Bande diagonale pop */
+.band{width:55%;left:0;background:var(--new);border-left:5px solid var(--ink);border-right:5px solid var(--ink);transform:translateX(-160%) skewX(-18deg);opacity:.9}
+.band.run{animation:band 1.2s ease-in-out}
+.band svg{position:absolute;left:50%;top:50%;width:64px;height:64px;transform:translate(-50%,-50%) skewX(18deg);fill:var(--newc);stroke:var(--ink);stroke-width:1.2;stroke-linejoin:round}
+@keyframes band{from{transform:translateX(-160%) skewX(-18deg)}to{transform:translateX(260%) skewX(-18deg)}}
+/* 3. Notes qui s'envolent */
+.notes svg{position:absolute;left:-40px;width:26px;height:26px;fill:var(--new);stroke:var(--ink);stroke-width:1.5;opacity:0}
+.notes.run svg{animation:fly 1.2s ease-in-out forwards}
+@keyframes fly{0%{transform:translateX(0) rotate(-15deg);opacity:0}15%{opacity:1}85%{opacity:1}100%{transform:translateX(460px) rotate(15deg);opacity:0}}
+/* 4. Barre affinée */
+.line{width:6px;left:0;background:var(--new);box-shadow:0 0 18px 6px color-mix(in srgb,var(--new) 55%,transparent);transform:translateX(-30px);opacity:0}
+.line.run{animation:line 1.2s ease-in-out}
+@keyframes line{0%{transform:translateX(-30px);opacity:0}10%{opacity:1}90%{opacity:1}100%{transform:translateX(440px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.fx.run,.notes.run svg{animation:none}}
+</style>
+</head>
+<body>
+<h1>Transitions au changement de joueur</h1>
+<p class="lead">Chaque cadre rejoue la transition (1,2 s, avec le fondu de couleur actuel). Clique sur « Joueur suivant ».</p>
+<div class="grid">
+  <section class="demo"><h2>1. Onde depuis l'avatar</h2><p>Un cercle part de l'avatar et révèle directement l'écran aux couleurs du nouveau joueur.</p>
+    <div class="screen noflow"><div class="word"><b>N</b><b>U</b><b>I</b><b>T</b></div><div class="turn"><div class="av">J</div><div class="bar"></div></div><div class="fx ripple"></div></div>
+    <button class="go">Joueur suivant</button></section>
+  <section class="demo"><h2>2. Bande diagonale pop</h2><p>Une bande inclinée, bordée d'encre, avec une note au milieu, traverse l'écran.</p>
+    <div class="screen"><div class="word"><b>N</b><b>U</b><b>I</b><b>T</b></div><div class="turn"><div class="av">J</div><div class="bar"></div></div><div class="fx band"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18.5a3 2.4 0 1 1-1.2-1.9V4h11v11.5a3 2.4 0 1 1-1.2-1.9V7.5H9z"/></svg></div></div>
+    <button class="go">Joueur suivant</button></section>
+  <section class="demo"><h2>3. Notes qui s'envolent</h2><p>Une volée de notes à la couleur du joueur.</p>
+    <div class="screen"><div class="word"><b>N</b><b>U</b><b>I</b><b>T</b></div><div class="turn"><div class="av">J</div><div class="bar"></div></div><div class="fx notes"></div></div>
+    <button class="go">Joueur suivant</button></section>
+  <section class="demo"><h2>4. Barre affinée</h2><p>Un trait fin et lumineux balaye l'écran.</p>
+    <div class="screen"><div class="word"><b>N</b><b>U</b><b>I</b><b>T</b></div><div class="turn"><div class="av">J</div><div class="bar"></div></div><div class="fx line"></div></div>
+    <button class="go">Joueur suivant</button></section>
+</div>
+<script>
+const COLORS = ['#FF5A5F', '#1D6AE5', '#f0a500', '#2bb673'];
+const pale = (h) => { const n = parseInt(h.slice(1), 16), c = [n >> 16, (n >> 8) & 255, n & 255].map((v) => Math.round(v + (255 - v) * 0.85)); return '#' + c.map((v) => v.toString(16).padStart(2, '0')).join(''); };
+const note = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18.5a3 2.4 0 1 1-1.2-1.9V4h11v11.5a3 2.4 0 1 1-1.2-1.9V7.5H9z"/></svg>';
+document.querySelectorAll('.notes').forEach((n) => { n.innerHTML = Array.from({ length: 12 }, () => note).join(''); });
+document.querySelectorAll('.demo').forEach((d) => {
+  let i = 0;
+  const scr = d.querySelector('.screen'), fx = d.querySelector('.fx');
+  d.querySelector('.go').addEventListener('click', () => {
+    i = (i + 1) % COLORS.length;
+    const c = COLORS[i];
+    if (fx.classList.contains('ripple')) { // copie de l'écran aux nouvelles couleurs, dévoilée en cercle depuis l'avatar
+      fx.innerHTML = scr.querySelector('.word').outerHTML + scr.querySelector('.turn').outerHTML;
+      fx.style.setProperty('--pc', c); fx.style.setProperty('--pc-pale', pale(c));
+      fx.classList.remove('run'); void fx.offsetWidth; fx.classList.add('run');
+      fx.onanimationend = () => { scr.style.setProperty('--pc', c); scr.style.setProperty('--pc-pale', pale(c)); fx.classList.remove('run'); fx.innerHTML = ''; };
+      return;
+    }
+    fx.style.setProperty('--new', fx.classList.contains('ripple') || fx.classList.contains('band') ? pale(c) : c);
+    fx.style.setProperty('--newc', c);
+    (fx.classList.contains('notes') ? fx.querySelectorAll('svg') : []).forEach((s, k) => { s.style.top = (8 + ((k * 37) % 190)) + 'px'; s.style.animationDelay = ((k % 6) * 0.07) + 's'; });
+    fx.classList.remove('run'); void fx.offsetWidth; fx.classList.add('run');
+    scr.style.setProperty('--pc', c); scr.style.setProperty('--pc-pale', pale(c));
+  });
+});
+</script>
+</body>
+</html>
