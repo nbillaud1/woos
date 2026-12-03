@@ -16,6 +16,7 @@ import { initEditor } from './editor.js';
 import { initHistory } from './history.js';
 import { initCombo } from './combo.js';
 import { initOnline } from './online.js';
+import { ssSave, ssLoad, ssClear, HOSTGAME_KEY } from '../online/client.js';
 
 const loaders = { fr: () => import('../data/fr.json'), en: () => import('../data/en.json'), es: () => import('../data/es.json') };
 const dataCache = {};
@@ -191,8 +192,32 @@ export function initApp({ stage, debug = false, forcedWord = null }) {
   let remote = null, roster = [], myIdx = null, lastSubmitted = ''; // myIdx null = partie sur cet écran ; -1 = spectateur
   const gs = () => (remote ? remote.s : ctrl.getState());
   const getRounds = () => (remote ? remote.rounds : ctrl.getRounds());
+  // Hôte : partie sauvegardée dans l'onglet (sessionStorage, sans paroles) à chaque changement et au rechargement, pour la reprendre après un rechargement.
+  function saveHost() {
+    const s = ctrl.getState();
+    if (online?.isHost() && roster.length && s) ssSave(HOSTGAME_KEY, { code: online.code(), ...snapshotGame(s, ctrl.getRounds(), Date.now()), meta, roster, last: lastSubmitted });
+  }
+  addEventListener('pagehide', saveHost);
+  function restoreHost(code) { // rechargement de l'hôte : contrôleur restauré (chrono figé depuis la coupure, relancé ici), état renvoyé à tous par l'appelant
+    const v = ssLoad(HOSTGAME_KEY, (x) => validCurrent(x) && x.code === code && Array.isArray(x.roster) && x.roster.length);
+    if (!v) return false;
+    roster = v.roster; myIdx = roster.indexOf(online.me()); meta = v.meta ?? { online: true, wordLang: cfg.wordLang, source: { type: 'random', id: null } }; lastSubmitted = v.last ?? ''; dups = []; dupSeq = 0;
+    show('game');
+    const st = v.state;
+    ctrl.restore(st.phase === 'shown' ? { ...st, until: Date.now() + SHOWN_MS } : st, v.rounds);
+    ctrl.dispatch({ type: 'RESUME' });
+    return true;
+  }
+  function onAway() { // un membre (ou l'hôte, vu d'un invité) est absent ou revenu : affichage mis à jour ; l'horloge d'un invité s'arrête tant que l'hôte est absent
+    const s = gs();
+    if (!s || s.phase === 'over') return;
+    if (remote && online.hostAway() && remote.s.deadline !== null) remote.s = { ...remote.s, remainingMs: Math.max(0, remote.s.deadline - Date.now()), deadline: null };
+    renderGame(gs(), gs());
+  }
+  const away = (i) => !!online?.active() && roster[i] != null && online.away(roster[i]);
   function pushGame(s) { // temps restant en ms (pas d'horloge absolue), mots à venir retirés
     if (!online?.isHost() || !roster.length) return;
+    saveHost();
     const now = Date.now();
     online.send('state', { kind: 'game', s: { ...s, words: [], deadline: null, until: null }, dl: s.deadline === null ? null : s.deadline - now,
       ul: s.until === null ? null : s.until - now, roster, last: lastSubmitted, ...(s.phase === 'over' ? { rounds: ctrl.getRounds() } : {}) });
@@ -201,7 +226,7 @@ export function initApp({ stage, debug = false, forcedWord = null }) {
     const prev = remote?.s ?? null, now = Date.now();
     const s = { ...d.s, deadline: d.dl == null ? null : now + d.dl, until: d.ul == null ? null : now + d.ul };
     remote = { s, rounds: d.rounds ?? remote?.rounds ?? [], last: d.last ?? '' };
-    myIdx = d.roster.indexOf(online.me());
+    roster = d.roster; myIdx = roster.indexOf(online.me());
     if (!prev) { dups = []; dupSeq = 0; show('game'); }
     renderGame(s, prev);
   }
@@ -253,9 +278,9 @@ export function initApp({ stage, debug = false, forcedWord = null }) {
     $('round').textContent = t('round', { n: s.round, max: s.rounds });
     const cur = s.players[s.current];
     $('avatar').replaceWith(Object.assign(avatar(cur.name, s.current), { id: 'avatar' }));
-    $('who').textContent = t(myIdx === null || myIdx === s.current ? 'turnOf' : 'turnOther', { name: cur.name }); // en ligne, chez les autres : « Au tour de … »
+    $('who').textContent = t(myIdx === null || myIdx === s.current ? 'turnOf' : 'turnOther', { name: cur.name }) + (away(s.current) ? ` ${t('awayTag')}` : ''); // en ligne, chez les autres : « Au tour de … »
     $('scores').replaceChildren(...s.players.map((pl, i) => {
-      const li = el('li', null, i === s.current ? 'cur' : ''); li.append(avatar(pl.name, i), document.createTextNode(pl.name), el('b', String(pl.score))); if (pl.out) li.classList.add('out'); return li;
+      const li = el('li', null, i === s.current ? 'cur' : ''); li.append(avatar(pl.name, i), document.createTextNode(away(i) ? `${pl.name} ${t('awayTag')}` : pl.name), el('b', String(pl.score))); if (pl.out) li.classList.add('out'); return li;
     }));
     const dupLis = dups.map((d) => { const li = el('li', '♪ ' + d.title, 'no'); li.append(el('em', d.who)); return li; }); // nom figé à la tentative
     $('titles').replaceChildren(...(s.cited.length || dupLis.length ? [...s.cited.map((c) => { const li = el('li', '♪ ' + c.title + (c.artist ? ' — ' + c.artist : '')); li.append(el('em', stateName(s, c.player))); return li; }), ...dupLis] : [el('li', t('noCited'))]));
@@ -451,7 +476,7 @@ export function initApp({ stage, debug = false, forcedWord = null }) {
 
   $('themeIn').value = cfg.theme;
   online = initOnline({ show, openSettings, renderHome, hostName: () => name(0), recap: () => $('recap').textContent, startGame: startOnline, onGame: applyRemote,
-    onMembers: onlineMembers, onAction: onlineAction, onLobby: () => { remote = null; roster = []; myIdx = null; ctrl.stop(); $('glow').className = ''; }, onEnd: resetOnline });
+    onMembers: onlineMembers, onAction: onlineAction, onLobby: () => { remote = null; roster = []; myIdx = null; ctrl.stop(); $('glow').className = ''; ssClear(HOSTGAME_KEY); }, onEnd: resetOnline, restoreHost, onAway });
   renderHome();
   show('home');
   $('resume').hidden = !current;

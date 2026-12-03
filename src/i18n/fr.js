@@ -31,5 +31,6 @@ export default {
   closeRoom: 'Fermer le salon', leaveRoom: 'Quitter le salon', guestWait: 'Tu es dans le salon. En attente du lancement par {name}…', onlyHost: 'Seul le créateur peut les changer.',
   modify: 'Modifier', launch: 'Lancer la partie', needTwo: 'Il faut au moins 2 joueurs pour lancer.', writing: '{name} écrit…', judging: '{name} tranche…',
   hostLeft: '{name} a quitté le salon. La partie est terminée.', connLost: 'Connexion perdue. La partie est terminée.', againRoom: 'Rejouer dans le salon',
+  reconnecting: 'Reconnexion…', hostAway: '{name} se reconnecte… La partie est en pause.', awayTag: '(se reconnecte…)',
   roundOverLeft: '{name} a quitté la partie : tour terminé.', online: 'en ligne',
 };

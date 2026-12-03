@@ -31,5 +31,6 @@ export default {
   closeRoom: 'Close the room', leaveRoom: 'Leave the room', guestWait: 'You are in the room. Waiting for {name} to start…', onlyHost: 'Only the host can change them.',
   modify: 'Edit', launch: 'Start the game', needTwo: 'At least 2 players are needed to start.', writing: '{name} is typing…', judging: '{name} is deciding…',
   hostLeft: '{name} left the room. The game is over.', connLost: 'Connection lost. The game is over.', againRoom: 'Play again in the room',
+  reconnecting: 'Reconnecting…', hostAway: '{name} is reconnecting… The game is paused.', awayTag: '(reconnecting…)',
   roundOverLeft: '{name} left the game: round over.', online: 'online',
 };

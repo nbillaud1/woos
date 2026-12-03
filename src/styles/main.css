@@ -347,3 +347,7 @@ textarea{font:inherit;border:4px solid var(--ink);border-radius:var(--r);padding
 .joindlg::backdrop{background:rgba(27,27,47,.45)}
 .joindlg h2{margin:0;padding-right:56px;min-height:52px;display:flex;align-items:center}
 #lobWho{display:inline-flex;align-items:center;gap:.35em}#lobWho svg{width:1.2em;height:1.2em}
+
+/* bandeau de reconnexion (salons en ligne) */
+.netbanner{position:fixed;top:.6rem;left:50%;transform:translateX(-50%);z-index:50;max-width:90vw;padding:.45em 1em;border-radius:999px;background:var(--yellow);color:var(--ink);border:3px solid var(--ink);font-weight:700;box-shadow:0 3px 0 var(--ink)}.netbanner[hidden]{display:none}
+.score li.away{opacity:.65}

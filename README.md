@@ -29,7 +29,8 @@ npm run check:words  # valide src/data/{fr,en,es}.json
 Paramètres d'URL : `?fps` affiche un compteur d'images par seconde, `?debug` la durée de chaque vérification LRCLIB dans la console.
 
 ## Salons en ligne (chacun sur son appareil)
-Onglet « Salon » de l'accueil : un joueur crée un salon (code de 4 lettres, ou lien `?salon=CODE`), les autres le rejoignent. L'ordinateur du créateur fait tourner la partie ; le serveur (`worker/`, Cloudflare Worker + Durable Object) ne fait que relayer et ne garde rien.
+Onglet « Salon » de l'accueil : un joueur crée un salon (code de 4 lettres, ou lien `?salon=CODE`), les autres le rejoignent. L'ordinateur du créateur fait tourner la partie ; le serveur (`worker/`, Cloudflare Worker + Durable Object) ne fait que relayer ; il ne garde que la liste des membres (nom, secret de reconnexion) le temps du salon.
+- Reconnexion : après un rechargement de page ou une coupure réseau, l'onglet se reconnecte seul au salon (secret gardé dans `sessionStorage`, un onglet = un joueur) ; un membre absent est conservé 60 s, puis retiré (l'hôte absent 60 s ferme le salon). « Quitter » / « Fermer le salon » retirent tout de suite. Pour tester l'expiration en local : `npx wrangler dev --config worker/wrangler.toml --port 8787 --var GRACE_MS:2000` puis `GRACE_MS=2000 npm run rooms:smoke` (défaut 60000, jamais fixé dans `wrangler.toml`).
 - En local : `npm run rooms:dev` (serveur sur `ws://localhost:8787`, sans compte) puis `npm run dev` ; test de fumée : `npm run rooms:smoke`.
 - En production : serveur déployé sur `wss://woos-rooms.natbildev.workers.dev` (`npx wrangler deploy --config worker/wrangler.toml`) ; le workflow Pages passe `VITE_ROOMS_URL` au build. Le fichier `.env` donne cette même adresse en développement ; pour tester un worker local (`npm run rooms:dev`), mettre `VITE_ROOMS_URL=ws://localhost:8787` dans `.env.local`. Le serveur n'accepte que les origines `localhost` et `https://nbillaud1.github.io`.
 

@@ -1,5 +1,5 @@
-import { connect } from '../online/client.js';
-import { makeCode, cleanCode } from '../../worker/src/protocol.js';
+import { connect, validSession, ssSave, ssLoad, ssClear, SESSION_KEY, HOSTGAME_KEY, backoff } from '../online/client.js';
+import { makeCode, cleanCode, GRACE_MS } from '../../worker/src/protocol.js';
 import { t, applyI18n } from '../i18n/index.js';
 import { $, el, avatar } from './dom.js';
 
@@ -8,10 +8,30 @@ const CROWN = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><pa
 
 export function initOnline(h) {
   let conn = null, role = null, code = '', members = [], me = 0, recap = '', short = false, joined = false, inLobby = false;
+  let sess = null, reconnecting = false, retryT = 0, giveT = 0, tries = 0; // sess = { code, token, name, role } (sessionStorage) ; reconnecting = lien coupu, reprise en cours
   const isHost = () => role === 'host';
   const hostOf = () => members.find((m) => m.host)?.name ?? '';
   const homeMsg = (txt) => { $('roomMsg').textContent = txt; $('roomMsg').hidden = !txt; };
   const toHome = (txt) => { restoreSettings(); h.show('home'); h.renderHome(); homeMsg(txt); };
+  // Bandeau discret (aria-live) : ma reconnexion, ou l'hôte absent (invité).
+  function syncBanner() {
+    const away = role === 'guest' && members.find((m) => m.host)?.away;
+    const txt = reconnecting ? t('reconnecting') : away ? t('hostAway', { name: hostOf() }) : '';
+    $('netBanner').textContent = txt; $('netBanner').hidden = !txt;
+  }
+  function endSession() { conn?.close(); conn = null; clearTimeout(retryT); clearTimeout(giveT); reconnecting = false; sess = null; role = null; joined = false; ssClear(SESSION_KEY); ssClear(HOSTGAME_KEY); syncBanner(); }
+  function startRetrying() { reconnecting = true; tries = 0; giveT = setTimeout(() => { if (reconnecting) { endSession(); h.onEnd(); toHome(t('connLost')); } }, GRACE_MS); syncBanner(); }
+  function retry() {
+    if (!reconnecting) startRetrying();
+    retryT = setTimeout(attempt, backoff(tries++));
+  }
+  // Reprise avec le token (coupure ou rechargement). Au rechargement (`joined` faux) : retour à la salle d'attente ou à la partie.
+  function attempt() { open({ code: sess.code, name: sess.name, token: sess.token, role: sess.role }, onReload); }
+  function onReload() {
+    if (isHost() && h.restoreHost(code)) { inLobby = false; return; }
+    if (isHost()) { inLobby = true; h.onLobby(); h.show('lobby'); recap = h.recap(); renderLobby(); return sendLobby(); }
+    h.onLobby(); h.show('lobby'); renderLobby(); // invité : l'hôte renvoie aussitôt la salle d'attente ou la partie
+  }
   const errText = (r) => ({ notfound: 'errNotFound', full: 'errFull', exists: 'errConn', name: 'errNoName', unreachable: 'errConn' }[r] ?? 'errConn');
 
   // La carte Réglages de l'accueil est déplacée dans la salle d'attente le temps de « Modifier », puis remise à sa place.
@@ -48,13 +68,22 @@ export function initOnline(h) {
   function sendLobby() { if (isHost() && inLobby) conn?.send('state', { kind: 'lobby', recap }); }
 
   function open(opts, onJoined) {
-    conn?.close(); joined = false; members = [];
+    conn?.close();
+    if (!opts.token) { joined = false; members = []; }
     conn = connect(opts, {
-      onMembers(ms, you) {
+      onMembers(ms, you, token) {
         members = ms;
-        if (you) { me = you; joined = true; role = opts.create ? 'host' : 'guest'; code = opts.code; recap = h.recap(); inLobby = true; homeMsg(''); onJoined(); }
+        if (you) {
+          const fresh = !joined;
+          me = you; joined = true; role = opts.role ?? (opts.create ? 'host' : 'guest'); code = opts.code;
+          sess = { code, token: token ?? sess?.token, name: ms.find((m) => m.id === you)?.name ?? opts.name, role }; ssSave(SESSION_KEY, sess);
+          if (reconnecting) { reconnecting = false; clearTimeout(retryT); clearTimeout(giveT); }
+          tries = 0;
+          if (fresh) { recap = h.recap(); inLobby = true; homeMsg(''); onJoined(); } // sinon : simple retour de connexion, l'écran est déjà là
+        }
         if (isHost()) { if (inLobby) sendLobby(); else h.onMembers(ms); } // l'hôte renvoie l'état courant aux nouveaux arrivants
         if ($('lobby').classList.contains('on')) renderLobby();
+        syncBanner(); h.onAway();
       },
       onState(d) { // invité
         if (d.kind === 'lobby') { recap = String(d.recap ?? ''); if (!$('lobby').classList.contains('on')) { h.onLobby(); h.show('lobby'); } renderLobby(); }
@@ -63,8 +92,10 @@ export function initOnline(h) {
       onAction: (from, d) => h.onAction(from, d),
       onFail(reason) {
         const wasIn = joined, who = hostOf();
-        conn = null; role = null; joined = false;
-        if (!wasIn) { // refus à l'entrée
+        conn = null;
+        if (sess && (reason === 'lost' || (reason === 'unreachable' && reconnecting))) return retry();
+        endSession();
+        if (!wasIn && !opts.token) { // refus à l'entrée
           if (opts.create && reason === 'exists' && (opts.retry ?? 0) < 5) return create(opts.retry + 1);
           if (opts.create) return toHome(t(errText(reason)));
           $('joinErrT').textContent = t(errText(reason)); $('joinErrD').textContent = t(reason === 'notfound' ? 'errNotFoundD' : reason === 'full' ? 'errFullD' : 'errConnD'); $('joinErr').hidden = false;
@@ -88,7 +119,7 @@ export function initOnline(h) {
     $('joinGo').disabled = true;
     open({ code: c, name: n, create: false }, () => { $('joinGo').disabled = false; $('join').close(); h.show('lobby'); renderLobby(); });
   }
-  function leave() { conn?.close(); conn = null; role = null; joined = false; h.onEnd(); toHome(''); }
+  function leave() { conn?.leave(); endSession(); h.onEnd(); toHome(''); }
 
   function openJoin(c = '') {
     $('joinErr').hidden = true; $('joinGo').disabled = false;
@@ -101,7 +132,7 @@ export function initOnline(h) {
   $('roomCreate').addEventListener('click', () => create());
   $('roomJoin').addEventListener('click', () => openJoin());
   $('joinBack').addEventListener('click', () => $('join').close());
-  $('join').addEventListener('close', () => { if (!joined) { conn?.close(); conn = null; } $('roomJoin').focus(); }); // fermeture (croix, Échap) : tentative en cours abandonnée
+  $('join').addEventListener('close', () => { if (!joined && !reconnecting) { conn?.leave(); conn = null; } $('roomJoin').focus(); }); // fermeture (croix, Échap) : tentative en cours abandonnée
   $('joinCode').addEventListener('input', (e) => { const v = cleanCode(e.target.value); if (v !== e.target.value) e.target.value = v; });
   $('joinForm').addEventListener('submit', (e) => { e.preventDefault(); join(); });
   $('lobLeave').addEventListener('click', leave);
@@ -120,8 +151,13 @@ export function initOnline(h) {
   if (link.length === 4) queueMicrotask(() => openJoin(link));
   if (location.search.includes('salon=')) history.replaceState(null, '', location.pathname);
 
+  // session de salon d'un rechargement précédent : on se reconnecte tout de suite avec le token (pas de fenêtre « rejoindre »)
+  const saved = ssLoad(SESSION_KEY, validSession);
+  if (saved) { sess = saved; startRetrying(); attempt(); }
+  addEventListener('online', () => { if (reconnecting && !conn) { clearTimeout(retryT); tries = 0; attempt(); } }); // le réseau revient : on n'attend pas le délai
+
   return {
-    active: () => !!conn && joined, isHost, me: () => me, send: (type, data) => conn?.send(type, data), leave,
+    code: () => code, active: () => joined && (!!conn || reconnecting), isHost, away: (id) => !!members.find((m) => m.id === id)?.away, hostAway: () => role === 'guest' && !!members.find((m) => m.host)?.away, me: () => me, send: (type, data) => conn?.send(type, data), leave,
     // recap/short viennent de renderHome ; l'hôte renvoie le récapitulatif aux invités quand il change
     refresh(s) { short = s; const r = h.recap(); if (isHost() && r !== recap) { recap = r; sendLobby(); } if ($('lobby').classList.contains('on')) renderLobby(); },
     toLobby() { inLobby = true; h.onLobby(); h.show('lobby'); recap = h.recap(); renderLobby(); sendLobby(); },
