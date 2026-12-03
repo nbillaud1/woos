@@ -275,3 +275,13 @@ textarea{font:inherit;border:4px solid var(--ink);border-radius:var(--r);padding
 #scoresCard,#titlesCard{background:var(--pc-pale,#fff)}
 #scoresCard .score li.cur{background:rgba(255,255,255,.65);border-color:var(--pc,var(--ink));transform:rotate(-1deg)}
 #titlesCard .titles li{background:rgba(255,255,255,.6)}
+
+/* En partie, tout suit le joueur sauf le bandeau du haut : l'encre devient la teinte foncée du joueur (textes, cadres, contours des boutons) */
+#game .turn,#game .over,#scoresCard,#titlesCard{--ink:var(--pc-dark,#1B1B2F);color:var(--ink)}
+#game .turn input,#game .turn input::placeholder{color:var(--ink)}
+#game .turn input::placeholder{opacity:.6}
+/* Balayage au changement de joueur : une bande de la nouvelle couleur traverse l'écran de gauche à droite */
+.sweep{position:fixed;inset:0;z-index:40;pointer-events:none;transform:translateX(-110%);background:linear-gradient(90deg,transparent,var(--sw,#fff) 25%,var(--sw,#fff) 75%,transparent)}
+.sweep.go{animation:sweep .75s cubic-bezier(.6,0,.4,1)}
+@keyframes sweep{0%{transform:translateX(-110%);opacity:.9}100%{transform:translateX(110%);opacity:.9}}
+@media (prefers-reduced-motion:reduce){.sweep.go{animation:none}}

@@ -12,3 +12,10 @@ describe('couleurs des joueurs', () => {
     expect(contrast(pale(c), INK)).toBeGreaterThanOrEqual(4.5);
   });
 });
+
+import { dark } from '../src/core/color.js';
+describe('teinte foncée du joueur', () => {
+  it.each(COLORS)('%s : texte foncé lisible sur la teinte pâle (≥ 4,5)', (c) => {
+    expect(contrast(dark(c), pale(c))).toBeGreaterThanOrEqual(4.5);
+  });
+});

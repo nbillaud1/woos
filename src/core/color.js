@@ -8,3 +8,5 @@ export const pale = (h, k = 0.85) => hex(rgb(h).map((v) => v + (255 - v) * k));
 // Choix de l'utilisateur (2026-12-03) : lettres encre seulement sur le jaune et le rose, blanches sur toutes les autres couleurs.
 const INK_ON = new Set(['#f0a500', '#ffc93c', '#ff7eb6']);
 export const inkOn = (h) => (INK_ON.has(String(h).toLowerCase()) ? INK : '#ffffff');
+// Teinte foncée (mélange avec du noir) : textes, cadres et contours en partie ; k = 0.5 → contraste ≥ 6 sur la teinte pâle pour les 8 couleurs.
+export const dark = (h, k = 0.5) => hex(rgb(h).map((v) => v * (1 - k)));
