@@ -185,7 +185,7 @@ export function initApp({ stage, debug = false, forcedWord = null }) {
 
   function renderGame(s, p) {
     if (s.phase === 'over') { suggester.cancel(); sugKey = ''; renderEnd(s); if (p?.phase !== 'over') audio.play('fanfare'); return; }
-    const pc = COLORS[s.current % 8], tc = $('turnCard').style; // couleur du joueur : mot 3D, zone de réponse, champ, bouton
+    const pc = COLORS[s.current % 8], tc = $('game').style; // couleur du joueur sur tout l'écran de jeu : mot 3D, zone de réponse, fin de tour, scores, titres
     tc.setProperty('--pc', pc); tc.setProperty('--pc-pale', pale(pc)); tc.setProperty('--pc-ink', inkOn(pc));
     stage.setTint(pc);
     if (!p || p.round !== s.round || p.word !== s.word) {

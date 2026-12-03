@@ -7,8 +7,8 @@ describe('couleurs des joueurs', () => {
     expect(pale('#000000')).toBe('#d9d9d9');
     expect(pale('#ffffff')).toBe('#ffffff');
   });
-  it.each(COLORS)('%s : texte lisible sur la couleur et encre lisible sur la teinte pâle', (c) => {
-    expect(contrast(c, inkOn(c))).toBeGreaterThanOrEqual(4.5);
+  it.each(COLORS)('%s : encre seulement sur jaune et rose, blanc ailleurs ; encre lisible sur la teinte pâle', (c) => {
+    expect(inkOn(c)).toBe(['#f0a500', '#ff7eb6'].includes(c) ? INK : '#ffffff');
     expect(contrast(pale(c), INK)).toBeGreaterThanOrEqual(4.5);
   });
 });
