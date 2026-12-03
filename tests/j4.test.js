@@ -40,7 +40,7 @@ describe('J4 reglages', () => {
     expect([turnSecOr(45), turnSecOr(10), turnSecOr(90)]).toEqual([45, 10, 90]);
     for (const v of [undefined, null, '45', 7, 95, 5, 12, NaN, 45.5]) expect(turnSecOr(v)).toBe(30);
     expect([roundsOr(10), roundsOr(30)]).toEqual([10, 30]);
-    for (const v of [undefined, '10', 15, 0, null]) expect(roundsOr(v)).toBe(20);
+    for (const v of [undefined, '10', 4, 31, 12.5, 0, null]) expect(roundsOr(v)).toBe(20);
   });
   it('old saved game without turnMs resumes with 30 s', () => {
     const old = createGame({ players: ['A', 'B'], words, now: 0 });

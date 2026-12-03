@@ -8,7 +8,8 @@ import { drawWords } from '../core/words.js';
 import { SHOWN_MS } from '../core/game.js';
 import { t, setLang, getLang, applyI18n } from '../i18n/index.js';
 import { createAudio, createTicker } from '../audio/index.js';
-import { createStore, soundOr, turnSecOr, roundsOr, validSettings, validLists, validCurrent, addHistory, snapshotGame } from '../store/storage.js';
+import { fetchTheme } from '../words/theme.js';
+import { createStore, soundOr, turnSecOr, roundsOr, stepRounds, themeOr, themeWordsOr, shortInfo, validSettings, validLists, validCurrent, addHistory, snapshotGame } from '../store/storage.js';
 import { $, el, avatar } from './dom.js';
 import { initEditor } from './editor.js';
 import { initHistory } from './history.js';
@@ -27,16 +28,18 @@ export function initApp({ stage, debug = false, forcedWord = null }) {
   if (!store.available()) warn('unavailable');
 
   // source : 'random' | 'field' | 'list' ; field = id du champ ; listId = id de la liste perso (réglage `source:{type,id}`)
-  const cfg = { wordLang: 'fr', source: 'random', field: 'love', listId: null, players: ['', '', ''], turnSec: 30, rounds: 20 };
+  const cfg = { wordLang: 'fr', source: 'random', field: 'love', listId: null, players: ['', '', ''], turnSec: 30, rounds: 20,
+    theme: '', themeWords: [], searching: false, searched: false }; // thème : texte cherché, mots gardés (× les retire)
   const saved = store.load('settings', null, validSettings);
   if (saved) {
     audio.mute(!soundOr(saved.sound));
     cfg.turnSec = turnSecOr(saved.turnSec); cfg.rounds = roundsOr(saved.rounds);
     if (['fr', 'en', 'es'].includes(saved.wordLang)) cfg.wordLang = saved.wordLang;
-    if (['random', 'field', 'list'].includes(saved.source?.type)) {
+    if (['random', 'field', 'list', 'theme'].includes(saved.source?.type)) {
       cfg.source = saved.source.type;
       if (cfg.source === 'field' && saved.source.id) cfg.field = saved.source.id;
       if (cfg.source === 'list') cfg.listId = saved.source.id ?? null;
+      if (cfg.source === 'theme') { cfg.theme = themeOr(saved.source.id); cfg.themeWords = themeWordsOr(saved.themeWords); cfg.searched = !!cfg.theme; }
     }
     const pl = saved.players.slice(0, 8).map((n) => n.slice(0, 14));
     if (pl.length) cfg.players = pl;
@@ -46,7 +49,7 @@ export function initApp({ stage, debug = false, forcedWord = null }) {
   let history = store.load('history', [], Array.isArray);
   const saveLists = (l) => { lists = l; store.save('lists', lists); renderHome(); };
   const saveCfg = () => store.save('settings', { uiLang: getLang(), wordLang: cfg.wordLang,
-    source: { type: cfg.source, id: cfg.source === 'field' ? cfg.field : cfg.source === 'list' ? cfg.listId : null }, players: cfg.players, turnSec: cfg.turnSec, rounds: cfg.rounds, sound: !audio.isMuted() });
+    source: { type: cfg.source, id: cfg.source === 'field' ? cfg.field : cfg.source === 'list' ? cfg.listId : cfg.source === 'theme' ? cfg.theme : null }, themeWords: cfg.themeWords, players: cfg.players, turnSec: cfg.turnSec, rounds: cfg.rounds, sound: !audio.isMuted() });
   const curList = () => (cfg.source === 'list' ? lists.find((l) => l.id === cfg.listId) : null);
   let meta = null; // réglages de la partie en cours (pour l'historique, y compris après reprise)
   let lastGlow = 0, glowTimer = 0;
@@ -104,6 +107,7 @@ export function initApp({ stage, debug = false, forcedWord = null }) {
     document.querySelectorAll('[data-wl]').forEach((b) => b.classList.toggle('sel', b.dataset.wl === cfg.wordLang));
     $('fieldBox').hidden = cfg.source !== 'field';
     $('listBox').hidden = cfg.source !== 'list';
+    $('themeBox').hidden = cfg.source !== 'theme';
     $('wlBox').hidden = cfg.source === 'list'; // une liste perso a sa propre langue
     $('lists').replaceChildren(...(lists.length ? lists.map((l) => {
       const b = el('button', `${l.name} (${l.lang.toUpperCase()})`, 'chip' + (l.id === cfg.listId ? ' sel' : '')); b.type = 'button';
@@ -111,11 +115,21 @@ export function initApp({ stage, debug = false, forcedWord = null }) {
     }) : [el('span', t('listEmpty'))]));
     $('turnDown').disabled = cfg.turnSec <= 10; $('turnUp').disabled = cfg.turnSec >= 90;
     $('turnOut').textContent = t('nSec', { n: cfg.turnSec });
-    document.querySelectorAll('[data-rounds]').forEach((b) => b.classList.toggle('sel', +b.dataset.rounds === cfg.rounds));
+    $('roundsDown').disabled = cfg.rounds <= 5; $('roundsUp').disabled = cfg.rounds >= 30;
+    $('roundsOut').textContent = t('nRounds', { n: cfg.rounds });
+    $('themeMsg').textContent = cfg.searching ? t('themeSearching') : cfg.source === 'theme' && !cfg.themeWords.length ? t(cfg.searched ? 'themeNone' : 'themeHint') : '';
+    $('themeWords').replaceChildren(...cfg.themeWords.map((w) => {
+      const c = el('span', w, 'chip'), x = el('button', '×', 'x'); x.type = 'button'; x.setAttribute('aria-label', t('removeWord', { word: w }));
+      x.addEventListener('click', () => { cfg.themeWords = cfg.themeWords.filter((k) => k !== w); renderHome(); });
+      c.append(x); return c;
+    }));
     saveCfg();
     const { pool, list, wordLang } = await resolveSource();
-    const have = new Set(pool).size, short = have < cfg.rounds;
-    $('shortMsg').hidden = !short; $('shortMsg').textContent = short ? t('tooShort', { have, n: cfg.rounds }) : '';
+    const have = new Set(pool).size, { short, fit } = shortInfo(have, cfg.rounds);
+    const msg = !short || (cfg.source === 'theme' && !have) ? '' : t(have < 5 ? 'tooFew' : 'tooShort', { have, n: cfg.rounds }); // thème vide : le message du champ suffit
+    $('shortMsg').hidden = !msg; $('shortMsg').textContent = msg;
+    $('playN').hidden = !fit; $('playN').textContent = t('playN', { n: fit });
+    $('playN').onclick = () => { cfg.rounds = fit; renderHome(); };
     $('play').disabled = short; // choix : « Jouer » désactivé, pas de plafonnement silencieux
     if (short) openSettings(true); // sinon « Jouer » grisé sans explication visible
     const d = await loadWords(cfg.wordLang);
@@ -124,7 +138,7 @@ export function initApp({ stage, debug = false, forcedWord = null }) {
       b.addEventListener('click', () => { cfg.field = f.id; renderHome(); });
       return b;
     }));
-    const src = list ? list.name : cfg.source === 'field' ? d.fields.find((f) => f.id === cfg.field).label[getLang()] : t('srcRandom');
+    const src = list ? list.name : cfg.source === 'theme' ? cfg.theme || t('srcTheme') : cfg.source === 'field' ? d.fields.find((f) => f.id === cfg.field).label[getLang()] : t('srcRandom');
     $('recap').textContent = [src, wordLang.toUpperCase(), t('nSec', { n: cfg.turnSec }), t('nRounds', { n: cfg.rounds })].join(' · ');
   }
 
@@ -133,14 +147,14 @@ export function initApp({ stage, debug = false, forcedWord = null }) {
     if (cfg.source === 'list' && !list) { if (lists.length) list = lists[0]; else cfg.source = 'random'; } // liste supprimée
     const wordLang = list ? list.lang : cfg.wordLang;
     const d = await loadWords(wordLang);
-    const pool = list ? list.words : cfg.source === 'field' ? d.fields.find((f) => f.id === cfg.field).words : d.random;
+    const pool = list ? list.words : cfg.source === 'theme' ? cfg.themeWords : cfg.source === 'field' ? d.fields.find((f) => f.id === cfg.field).words : d.random;
     return { list, wordLang, pool };
   }
 
   async function start() {
     const { list, wordLang, pool } = await resolveSource();
     if (new Set(pool).size < cfg.rounds && !forcedWord) return; // « Jouer » est déjà désactivé ; garde-fou
-    meta = { wordLang, source: list ? { type: 'list', id: list.id, name: list.name } : { type: cfg.source, id: cfg.source === 'field' ? cfg.field : null } };
+    meta = { wordLang, source: list ? { type: 'list', id: list.id, name: list.name } : { type: cfg.source, id: cfg.source === 'field' ? cfg.field : cfg.source === 'theme' ? cfg.theme : null } };
     dups = []; dupSeq = 0;
     const words = forcedWord ? Array(cfg.rounds).fill(forcedWord) : drawWords(pool, cfg.rounds);
     show('game');
@@ -287,9 +301,27 @@ export function initApp({ stage, debug = false, forcedWord = null }) {
   const stepTurn = (d) => { cfg.turnSec = turnSecOr(Math.min(90, Math.max(10, cfg.turnSec + d))); renderHome(); }; // renderHome sauvegarde déjà
   $('turnDown').addEventListener('click', () => stepTurn(-5));
   $('turnUp').addEventListener('click', () => stepTurn(5));
-  document.querySelectorAll('[data-rounds]').forEach((b) => b.addEventListener('click', () => { cfg.rounds = +b.dataset.rounds; renderHome(); }));
+  $('roundsDown').addEventListener('click', () => { cfg.rounds = stepRounds(cfg.rounds, -1); renderHome(); });
+  $('roundsUp').addEventListener('click', () => { cfg.rounds = stepRounds(cfg.rounds, 1); renderHome(); });
+  // thème : une recherche par clic ou Entrée, jamais pendant la frappe ; cache de session par langue + thème
+  const themeCache = new Map();
+  let themeCtl = null;
+  async function searchTheme() {
+    const q = $('themeIn').value.trim().slice(0, 40), lang = cfg.wordLang;
+    if (!q) return;
+    themeCtl?.abort();
+    const ctl = (themeCtl = new AbortController());
+    cfg.theme = q; cfg.searching = true; cfg.searched = true; cfg.themeWords = []; renderHome();
+    const key = `${lang}|${q.toLowerCase()}`;
+    const words = themeCache.get(key) ?? await fetchTheme(q, lang, { signal: ctl.signal });
+    if (ctl.signal.aborted) return; // une recherche plus récente a pris la main
+    if (words.length) themeCache.set(key, words);
+    cfg.themeWords = words; cfg.searching = false; renderHome();
+  }
+  $('themeGo').addEventListener('click', searchTheme);
+  $('themeIn').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); searchTheme(); } });
   document.querySelectorAll('[data-src]').forEach((b) => b.addEventListener('click', () => { cfg.source = b.dataset.src; renderHome(); }));
-  document.querySelectorAll('[data-wl]').forEach((b) => b.addEventListener('click', () => { cfg.wordLang = b.dataset.wl; renderHome(); }));
+  document.querySelectorAll('[data-wl]').forEach((b) => b.addEventListener('click', () => { cfg.wordLang = b.dataset.wl; if (cfg.source === 'theme' && cfg.theme) { $('themeIn').value = cfg.theme; searchTheme(); } else renderHome(); }));
   $('addp').addEventListener('click', () => { if (cfg.players.length < 8) { cfg.players.push(''); renderHome(); } });
   $('play').addEventListener('click', start);
   $('again').addEventListener('click', start);
@@ -320,6 +352,7 @@ export function initApp({ stage, debug = false, forcedWord = null }) {
   // ---------- listes et historique ----------
   const sourceLabel = async (src, wl) => {
     if (src.type === 'list') return src.name;
+    if (src.type === 'theme') return t('themeOf', { theme: String(src.id ?? '') });
     if (src.type === 'field') return (await loadWords(wl)).fields.find((f) => f.id === src.id)?.label[getLang()] ?? src.id;
     return t('srcRandom');
   };
@@ -330,6 +363,7 @@ export function initApp({ stage, debug = false, forcedWord = null }) {
   $('resYes').addEventListener('click', resume);
   $('resNo').addEventListener('click', () => { store.remove('current'); $('resume').hidden = true; });
 
+  $('themeIn').value = cfg.theme;
   renderHome();
   show('home');
   $('resume').hidden = !current;

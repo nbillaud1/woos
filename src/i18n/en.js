@@ -16,6 +16,8 @@ export default {
   save: 'Save', delete: 'Delete', deleteConfirm: 'Confirm deletion', saved: 'List saved ✓', noLists: 'No list yet',
   nWords: '{n} word(s) · minimum {min}', errName: 'Give the list a name.', errBad: 'Rejected words (letters only, 2 to 12): {words}',
   errMin: 'At least {n} different words are needed (there are {have}).',
+  srcTheme: 'Theme', themeLabel: 'Theme (one word)', themeHint: 'Type a theme, e.g. sea', themeGo: 'Search', themeSearching: 'Looking for words…', themeNone: 'No word found for this theme', removeWord: 'Remove {word}', themeOf: 'Theme: {theme}',
+  lessRounds: '5 fewer rounds', moreRounds: '5 more rounds', playN: 'Play {n} rounds', tooFew: 'Only {have} words: at least 5 are needed. Pick another theme or list.',
   srcList: 'Custom list', listLabel: 'List', listEmpty: 'No list: create one in “My lists”.',
   historyTitle: 'History', noHistory: 'No finished game yet.', clearHistory: 'Clear history', clearConfirm: 'Confirm clearing',
   resumeAsk: 'A game is in progress.', resume: 'Resume', newGame: 'New game',

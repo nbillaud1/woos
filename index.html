@@ -32,18 +32,22 @@
       <div class="card settings" id="setCard" hidden><button class="x setx" id="setClose" type="button" data-ia="closeSettings"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6 18 18M18 6 6 18" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></svg></button>
         <h2><span class="dot" style="background:var(--blue)"></span><span data-i="settings"></span></h2>
         <div><span class="lab" data-i="source"></span>
-          <div class="chips" id="src"><button class="chip" type="button" data-src="random" data-i="srcRandom"></button><button class="chip" type="button" data-src="field" data-i="srcField"></button><button class="chip" type="button" data-src="list" data-i="srcList"></button></div></div>
+          <div class="chips" id="src"><button class="chip" type="button" data-src="random" data-i="srcRandom"></button><button class="chip" type="button" data-src="field" data-i="srcField"></button><button class="chip" type="button" data-src="list" data-i="srcList"></button><button class="chip" type="button" data-src="theme" data-i="srcTheme"></button></div></div>
         <div id="fieldBox" hidden><span class="lab" data-i="field"></span><div class="chips" id="fields"></div></div>
         <div id="listBox" hidden><span class="lab" data-i="listLabel"></span><div class="chips" id="lists"></div></div>
+        <div id="themeBox" hidden><label class="lab" for="themeIn" data-i="themeLabel"></label>
+          <div class="row themerow"><input type="text" id="themeIn" maxlength="40" data-ip="themeHint" autocomplete="off"><button class="btn blue small" id="themeGo" type="button" data-i="themeGo"></button></div>
+          <div class="lab" id="themeMsg" role="status"></div><div class="chips" id="themeWords"></div></div>
         <div id="wlBox"><span class="lab" data-i="wordLang"></span>
           <div class="chips" id="wlang"><button class="chip" type="button" data-wl="fr">FR</button><button class="chip" type="button" data-wl="en">EN</button><button class="chip" type="button" data-wl="es">ES</button></div></div>
         <div class="knobs">
           <div class="knob"><span class="lab" id="turnLab" data-i="turnTime"></span>
             <div class="stepper" role="group" aria-labelledby="turnLab"><button type="button" class="stp" id="turnDown" data-ia="lessTime"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><output id="turnOut" aria-live="polite">30 s</output><button type="button" class="stp" id="turnUp" data-ia="moreTime"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>
           <div class="knob"><span class="lab" id="roundsLab" data-i="roundsLabel"></span>
-            <div class="chips" id="rounds" role="group" aria-labelledby="roundsLab"><button class="chip" type="button" data-rounds="10">10</button><button class="chip" type="button" data-rounds="20">20</button><button class="chip" type="button" data-rounds="30">30</button></div></div>
+            <div class="stepper" role="group" aria-labelledby="roundsLab"><button type="button" class="stp blue" id="roundsDown" data-ia="lessRounds"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><output id="roundsOut" aria-live="polite">20</output><button type="button" class="stp blue" id="roundsUp" data-ia="moreRounds"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>
         </div>
         <div id="shortMsg" class="lab" role="alert" hidden></div>
+        <button class="btn blue small" id="playN" type="button" hidden></button>
       </div>
     <div class="cta"><button class="btn red xl" id="play" type="button" data-i="play"></button><p class="recap" id="recap"></p>
       <div class="row links"><button class="btn ghost small" id="toEditor" type="button" data-i="myLists"></button><button class="btn ghost small" id="toHistory" type="button" data-i="historyTitle"></button></div></div>

@@ -30,7 +30,7 @@ Paramètres d'URL : `?fps` affiche un compteur d'images par seconde, `?debug` la
 
 ## Données
 
-Listes perso, réglages, historique (50 dernières parties) et partie en cours restent dans le localStorage du navigateur (clés `woos.v1.*`). Aucune parole n'est stockée ; seul le titre part vers `https://lrclib.net` (avec l'artiste si une suggestion a été choisie). Pendant la saisie (3 caractères et plus), le texte tapé part vers `https://itunes.apple.com` pour proposer des titres ; rien n'est conservé, et si ce service ne répond pas la saisie marche comme avant.
+Listes perso, réglages, historique (50 dernières parties) et partie en cours restent dans le localStorage du navigateur (clés `woos.v1.*`). Aucune parole n'est stockée ; seul le titre part vers `https://lrclib.net` (avec l'artiste si une suggestion a été choisie). Pendant la saisie (3 caractères et plus), le texte tapé part vers `https://itunes.apple.com` pour proposer des titres ; rien n'est conservé, et si ce service ne répond pas la saisie marche comme avant. Avec la source « Thème », le mot tapé part (seul) vers `https://fr.wiktionary.org` (thésaurus, français) ou `https://api.datamuse.com` (anglais, espagnol, secours du français) pour trouver des mots liés ; les mots gardés sont enregistrés dans les réglages locaux.
 
 ## Notes techniques
 

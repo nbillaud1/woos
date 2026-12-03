@@ -49,7 +49,7 @@ export function createStore(getStorage = () => globalThis.localStorage, onWarn =
 }
 
 const isArr = Array.isArray;
-export const validSettings = (v) => v && typeof v === 'object' && isArr(v.players) && v.players.every((p) => typeof p === 'string');
+export const validSettings = (v) => v && typeof v === 'object' && isArr(v.players) && v.players.every((p) => typeof p === 'string') && (v.source == null || typeof v.source === 'object');
 export const validLists = (v) => isArr(v) && v.every((l) => l && typeof l.id === 'string' && typeof l.name === 'string' && isArr(l.words));
 export const validCurrent = (v) => v && typeof v === 'object' && v.state && isArr(v.state.players) && isArr(v.state.words) && isArr(v.rounds);
 
@@ -57,7 +57,14 @@ export const validCurrent = (v) => v && typeof v === 'object' && v.state && isAr
 export const turnSecOr = (v) => (Number.isInteger(v) && v >= 10 && v <= 90 && v % 5 === 0 ? v : 30);
 // Son : seul `false` coupe ; absent ou invalide → activé.
 export const soundOr = (v) => v !== false;
-export const roundsOr = (v) => ([10, 20, 30].includes(v) ? v : 20);
+export const roundsOr = (v) => (Number.isInteger(v) && v >= 5 && v <= 30 ? v : 20);
+// Flèches des tours : prochain multiple de 5 (13 → 15 en haut, 10 en bas), bornes 5 et 30.
+export const stepRounds = (r, dir) => (dir > 0 ? Math.min(30, (Math.floor(r / 5) + 1) * 5) : Math.max(5, (Math.ceil(r / 5) - 1) * 5));
+// Thème : thème tapé (≤ 40 car.) et mots gardés (≤ 150 chaînes) ; forme invalide → vide.
+export const themeOr = (v) => (typeof v === 'string' ? v.trim().slice(0, 40) : '');
+export const themeWordsOr = (v) => (Array.isArray(v) ? [...new Set(v.filter((w) => typeof w === 'string' && w && w.length <= 40))].slice(0, 150) : []);
+// Pas assez de mots : `short`, et `fit` = nombre de tours proposé (« Jouer en N tours ») seulement si 5 ≤ N < tours.
+export const shortInfo = (have, rounds) => ({ short: have < rounds, fit: have >= 5 && have < rounds ? have : 0 });
 
 // Historique : les 50 dernières parties, la plus récente en tête.
 export const addHistory = (list, entry) => [entry, ...list].slice(0, HISTORY_MAX);

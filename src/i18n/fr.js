@@ -16,6 +16,8 @@ export default {
   save: 'Enregistrer', delete: 'Supprimer', deleteConfirm: 'Confirmer la suppression', saved: 'Liste enregistrée ✓', noLists: 'Aucune liste pour l’instant',
   nWords: '{n} mot(s) · minimum {min}', errName: 'Donne un nom à la liste.', errBad: 'Mots refusés (lettres seulement, 2 à 12) : {words}',
   errMin: 'Il faut au moins {n} mots différents (il y en a {have}).',
+  srcTheme: 'Thème', themeLabel: 'Thème (un mot)', themeHint: 'Tape un thème, ex. mer', themeGo: 'Chercher', themeSearching: 'Recherche des mots…', themeNone: 'Aucun mot trouvé pour ce thème', removeWord: 'Retirer {word}', themeOf: 'Thème : {theme}',
+  lessRounds: '5 tours de moins', moreRounds: '5 tours de plus', playN: 'Jouer en {n} tours', tooFew: 'Seulement {have} mots : il en faut au moins 5. Choisis un autre thème ou une autre liste.',
   srcList: 'Liste perso', listLabel: 'Liste', listEmpty: 'Aucune liste : crée-en une dans « Mes listes ».',
   historyTitle: 'Historique', noHistory: 'Aucune partie terminée pour l’instant.', clearHistory: 'Effacer l’historique', clearConfirm: 'Confirmer l’effacement',
   resumeAsk: 'Une partie est en cours.', resume: 'Reprendre', newGame: 'Nouvelle partie',
