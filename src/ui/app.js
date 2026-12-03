@@ -313,6 +313,7 @@ export function initApp({ stage, debug = false, forcedWord = null }) {
       $('song').value = '';
     } else if (p?.phase === 'shown') $('glow').className = '';
     if (!over) { suggester.cancel(); sugKey = ''; }
+    if (p && (s.round !== p.round || s.current !== p.current)) $('song').value = ''; // nouveau tour ou joueur suivant : champ vidé (temps écoulé, refus, départ…)
     if (inTurn && mine && p?.phase !== 'turn') { combo.reset(); if (s.flash) $('song').select(); $('song').focus(); }
 
     if (over) {
