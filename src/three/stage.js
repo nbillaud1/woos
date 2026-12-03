@@ -63,7 +63,7 @@ export function createStage(canvas, slotEl, { showFps = false } = {}) {
     layout();
   }
 
-  // Couleur du joueur sur les tuiles : fondu de 0,7 s d'un joueur à l'autre (instantané au premier mot ou en reduced-motion).
+  // Couleur du joueur sur les tuiles : fondu de 1,2 s d'un joueur à l'autre (instantané au premier mot ou en reduced-motion).
   const cur = { tile: new THREE.Color(), letter: new THREE.Color() }, from = { tile: new THREE.Color(), letter: new THREE.Color() }, to = { tile: new THREE.Color(), letter: new THREE.Color() };
   let tw0 = -1;
   function setTint(hex) {
@@ -79,7 +79,7 @@ export function createStage(canvas, slotEl, { showFps = false } = {}) {
   }
   function stepTint() {
     if (tw0 < 0 || !word) return;
-    const k = Math.min(1, (performance.now() - tw0) / 700), e = k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
+    const k = Math.min(1, (performance.now() - tw0) / 1200), e = k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
     cur.tile.lerpColors(from.tile, to.tile, e); cur.letter.lerpColors(from.letter, to.letter, e);
     word.tint(cur.tile, cur.letter);
     if (k === 1) tw0 = -1;
